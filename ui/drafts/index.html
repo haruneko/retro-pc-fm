@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro-PC-FM 画面の案</title>
+<style>
+body { margin: 0; padding: 36px 24px 64px; background: #aeb3b6; color: #16191b;
+  font: 15px/1.7 "Yu Gothic UI", "Meiryo", sans-serif; }
+main { max-width: 1200px; margin: 0 auto; }
+h1 { font-size: 24px; line-height: 1.4; margin: 0 0 8px; }
+h2 { font-size: 20px; line-height: 1.4; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+ul { margin: 0 0 12px; padding-left: 1.3em; }
+section { margin-top: 48px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 0 0 14px; }
+dt { font-weight: bold; } dd { margin: 0; }
+canvas { display: block; max-width: 100%; touch-action: none; user-select: none; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; padding: 10px 0; background: #aeb3b6; z-index: 1; }
+button { font: inherit; padding: 4px 14px; border: 1px solid #16191b; border-radius: 0; background: #e6e9ea; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #16191b; outline-offset: 2px; }
+@media (max-width: 600px) { body { padding: 20px 12px 40px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Retro-PC-FM 画面の案</h1>
+<p>Retro-PC-SSG の案 A と案 B2 を、それぞれ FM に広げたものです。載っている設定は同じで、値はつながっています。音は出ません。</p>
+<ul>
+<li>上が Simple(3 トラック)、下が詳細(選んだ 1 トラック)です。<b>TRACK 1、2、3 の札</b>を押すと、詳細がそのトラックになります。</li>
+<li>Volume と TONE ± は、詳細の数を書き換えません。詳細の数の右に、足し引きした後の小さい数が出ます(違う所だけ)。</li>
+<li>つまみ、フェーダー、数字はドラッグかホイールで動きます。Shift で細かく、ダブルクリックで初期値です。右クリックの数値入力は、この絵では動きません。</li>
+<li>確認待ちで、場所だけ取ってあるもの: <b>ECHO</b>(離した後に小さく鳴り続ける疑似エコー)。下のボタンで外した形を見られます。</li>
+<li>音色の名前は設計の仮の一覧、E.Piano 以外の値は絵のための適当な数です。一覧は用意した 16 個と自作の最初の 4 個だけ出します。</li>
+</ul>
+<div class="buttons">
+<button type="button" id="theme">詳細を 明るい面 / 暗い画面 で切り替える</button>
+<button type="button" data-preset="example">設定例</button>
+<button type="button" data-preset="initial">初期状態</button>
+<button type="button" data-preset="poly">設定例のまま Poly にする</button>
+<button type="button" id="pending">ECHO を外す / 戻す</button>
+</div>
+<section>
+<h2>FM-A 横 3 段と詳細</h2>
+<dl>
+<dt>考え方</dt><dd>SSG の案 A と同じ、丸いつまみの横 1 段が 1 トラック。詳細と全体の設定を下に並べます。</dd>
+<dt>向いている使い方</dt><dd>つまみを回して音を作る。段の左から右へ、音色、音量、工夫の順に読めます。</dd>
+<dt>弱い所</dt><dd>幅が広い。SSG の A では下に 1 列だった全体の設定が、FM では右下の 2 段になります。</dd>
+</dl>
+<canvas aria-label="FM-A 横 3 段と詳細"></canvas>
+</section>
+<section>
+<h2>FM-B 縦 3 列と詳細</h2>
+<dl>
+<dt>考え方</dt><dd>SSG の案 B2 と同じ、縦 1 列が 1 トラック。全体の設定は右の 1 列のままで、詳細は選んだ列の下につながります。</dd>
+<dt>向いている使い方</dt><dd>3 トラックを見比べる。値を位置で見る。</dd>
+<dt>弱い所</dt><dd>詳細の場所を作るため、縦のフェーダーが SSG の 5〜6 割の長さになり、細かく合わせにくくなります。</dd>
+</dl>
+<canvas aria-label="FM-B 縦 3 列と詳細"></canvas>
+</section>
+</main>
+<script>
+'use strict';
+/* ---- 値。原本は docs/DESIGN.md §6.1。60 と 61(疑似エコー)は確認待ちの仮のもの ---- */
+const SYNC = ['1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T', '1/64', '1/64T', '1/128', '1/128T'];
+const pow = (max, k) => [n => max * n ** k, v => (v / max) ** (1 / k)];
+const lin = (a, b) => [n => a + (b - a) * n, v => (v - a) / (b - a)];
+const COLS10 = ['AR', 'DR', 'SR', 'RR', 'SL', 'TL', 'KS', 'ML', 'DT', 'SSG-EG'], MAX10 = [31, 31, 31, 15, 15, 127, 3, 15, 3, 8];
+// 正規化の変換, 初期値, 小数の桁, 単位, 名前, 段数(整数の時), 符号
+const K = {
+  111: [[n => 200 ** n, v => Math.log(v) / Math.log(200)], 20, 1, 'ms', 'Time'], 120: [lin(0, 24), 2, 0, 'st', 'Bend Range', 24],
+  1: [lin(0, 127), 127, 0, '', 'Volume', 127], 2: [lin(-32, 32), 0, 0, '', 'Brightness', 64, 1], 3: [lin(-31, 31), 0, 0, '', 'Attack', 62, 1],
+  4: [lin(-31, 31), 0, 0, '', 'Decay', 62, 1], 5: [lin(-15, 15), 0, 0, '', 'Release', 30, 1],
+  21: [pow(2000, 3), 300, 1, 'ms', 'Delay'], 22: [[n => .1 * 200 ** n, v => Math.log(v * 10) / Math.log(200)], 6, 2, 'Hz', 'Rate'], 23: [pow(200, 2), 20, 1, 'ct', 'Depth'],
+  31: [lin(-64, 64), 2, 0, '', 'Amount', 128, 1], 61: [lin(0, 15), 4, 0, '', 'Drop', 15],
+  1100: [lin(0, 7), 4, 0, '', 'ALG', 7], 1101: [lin(0, 7), 5, 0, '', 'FB', 7], 1900: [lin(-255, 255), 0, 0, '', 'SLOT DT', 510, 1],
+};
+COLS10.forEach((n, i) => { if (i < 9) K[1200 + i] = [i === 8 ? lin(-3, 3) : lin(0, MAX10[i]), 0, 0, '', n, i === 8 ? 6 : MAX10[i], i === 8 ? 1 : 0]; });
+const CHOICES = { 100: ['Track', 'Poly'], 110: ['Time', 'Sync'], 113: ['Low First', 'Press Order'], 141: ['16 Steps', 'Smooth'], 150: ['Off', 'On'] };
+const SW = { 20: 'VIB', 30: 'DETUNE', 40: 'ARP', 60: 'ECHO' };
+const base = id => id >= 1000 ? id % 1000 : id, trackOf = id => Math.floor(id / 1000);
+// 全体(100 番台)とトラックの下 3 桁は番号が重なるので、トラックの 100 以上は 1000 を足して引く。
+const def = id => { const b = base(id); if (id < 1000 || b < 100) return K[b]; if (b >= 900) return K[1900]; if (b < 200) return K[1000 + b]; return K[1200 + (b - 200) % 20]; };
+const opId = (t, o, k) => t + 200 + 20 * o + k;  // o は 0〜3
+const TONE_IDS = [100, 101]; for (let o = 0; o < 4; o++) for (let k = 0; k < 10; k++) TONE_IDS.push(200 + 20 * o + k);
+const E = [4, 5, 31,8,0,7,2,38,1,1,0,0, 31,7,2,7,2,2,1,1,0,0, 31,14,0,7,4,45,1,14,0,0, 31,9,3,7,3,10,1,1,0,0];
+const mk = (alg, fb, ...ops) => [alg, fb, ...ops.flat()];
+const BANK = [['E.Piano', E],
+  ['Synth Bass', mk(0, 6, [31,10,0,8,3,28,0,1,0,0], [31,12,0,8,4,34,0,2,1,0], [31,9,0,8,2,30,0,1,-1,0], [31,8,2,9,2,4,0,1,0,0])],
+  ['Slap Bass', mk(2, 5, [31,14,4,8,4,24,1,3,0,0], [31,16,0,8,6,32,1,7,0,0], [31,10,2,8,3,30,0,1,0,0], [31,9,4,9,2,4,0,1,0,0])],
+  ['Brass', mk(4, 6, [18,10,0,8,2,30,0,1,1,0], [20,8,0,9,1,6,0,1,0,0], [17,10,0,8,2,34,0,1,-1,0], [19,8,0,9,1,8,0,1,0,0])],
+  ['Strings', mk(4, 4, [14,6,0,6,1,34,0,1,2,0], [13,5,0,6,1,8,0,1,0,0], [15,6,0,6,1,38,0,2,-2,0], [12,5,0,6,1,10,0,1,0,0])],
+  ['Lead Saw', mk(0, 7, [31,4,0,8,1,30,0,1,0,0], [31,4,0,8,1,36,0,1,1,0], [31,4,0,8,1,34,0,1,0,0], [28,4,0,9,0,4,0,1,0,0])],
+  ['Lead Square', mk(4, 3, [31,2,0,8,0,32,0,2,0,0], [28,2,0,9,0,6,0,1,0,0], [31,2,0,8,0,36,0,2,1,0], [28,2,0,9,0,8,0,1,0,0])],
+  ['Organ', mk(7, 2, [31,0,0,10,0,12,0,1,0,0], [31,0,0,10,0,16,0,2,0,0], [31,0,0,10,0,20,0,4,0,0], [31,0,0,10,0,24,0,8,0,0])],
+  ['Bell', mk(5, 2, [31,8,4,5,2,34,1,7,0,0], [31,7,5,5,2,8,1,2,0,0], [31,8,6,5,3,14,1,5,1,0], [31,6,5,5,2,10,1,1,0,0])],
+  ['Marimba', mk(4, 0, [31,18,0,8,6,34,1,4,0,0], [31,13,10,8,3,4,1,1,0,0], [31,20,0,8,8,44,1,10,0,0], [31,14,10,8,4,12,1,1,0,0])],
+  ['Clav', mk(2, 6, [31,12,3,9,3,26,1,3,0,0], [31,14,0,9,4,30,1,5,0,0], [31,10,3,9,2,28,1,1,0,0], [31,10,7,10,2,4,1,1,0,0])],
+  ['Harpsichord', mk(3, 5, [31,10,3,8,2,30,1,2,0,0], [31,9,2,8,2,32,1,6,0,0], [31,10,2,8,2,34,1,3,0,0], [31,9,6,9,2,4,1,1,0,0])],
+  ['Flute', mk(4, 2, [16,8,0,8,2,44,0,1,0,0], [17,4,0,8,0,4,0,1,0,0], [20,12,0,8,6,52,0,3,0,0], [16,4,0,8,0,16,0,2,0,0])],
+  ['Pluck', mk(2, 4, [31,14,4,7,4,28,1,2,0,0], [31,16,2,7,6,34,1,4,0,0], [31,12,3,7,3,32,1,1,0,0], [31,12,7,8,3,2,1,1,0,0])],
+  ['Mandolin', mk(4, 3, [31,14,0,8,4,32,1,3,0,1], [31,15,12,8,3,4,1,1,0,1], [31,14,0,8,4,38,1,5,0,1], [31,15,12,8,3,8,1,1,0,1])],
+  ['Sine', mk(7, 0, [31,0,0,8,0,4,0,1,0,0], [31,0,0,8,0,127,0,1,0,0], [31,0,0,8,0,127,0,1,0,0], [31,0,0,8,0,127,0,1,0,0])]];
+const bank = {}; BANK.forEach((b, i) => { bank[i] = b; }); for (let i = 0; i < 64; i++) bank[64 + i] = ['U' + String(i + 1).padStart(2, '0'), E, true];
+const load = (s, t, n) => { s[t + 50] = n; bank[n][1].forEach((v, i) => { s[t + TONE_IDS[i]] = v; }); for (const b of [2, 3, 4, 5]) s[t + b] = 0; if (t === 3000) for (let i = 0; i < 4; i++) s[3900 + i] = 0; };
+const no = n => String(n + 1).padStart(3, '0'), progName = t => `${no(state[t + 50])} ${bank[state[t + 50]][0]}${edited(t) ? ' *' : ''}`;
+const edited = t => bank[state[t + 50]][1].some((v, i) => state[t + TONE_IDS[i]] !== v);
+const INITIAL = { 100: 0, 110: 1, 111: 20, 112: 7, 113: 0, 120: 2, 141: 0, 150: 1 };
+for (const t of [1000, 2000, 3000]) { for (const b of [20, 30, 40, 60]) INITIAL[t + b] = 0; for (const b of [1, 21, 22, 23, 31, 61]) INITIAL[t + b] = K[b][1]; load(INITIAL, t, 0); }
+const EXAMPLE = { ...INITIAL }; load(EXAMPLE, 2000, 3); load(EXAMPLE, 3000, 13);
+Object.assign(EXAMPLE, { 1001: 121, 1002: 8, 1004: -10, 1005: 6, 1020: 1, 1267: 2, 2001: 112, 2003: 6, 2030: 1, 2031: 3, 3001: 118, 3040: 1, 3060: 1, 3901: 24 });
+const state = { ...EXAMPLE };
+let pending = true, dark = true, selected = 1000, message = '', clip = null;
+const lamp = t => t !== 2000, strayLamp = () => false;
+// 実効値(DESIGN §4.2)。ベロシティの分は入れない。
+const CARRIERS = [[3], [3], [3], [3], [1, 3], [1, 2, 3], [1, 2, 3], [0, 1, 2, 3]];
+const carrier = (t, o) => CARRIERS[state[t + 100]].includes(o);
+function pull(v, k, N, right, left) {
+  if (!v || !k || (k > 0 && v <= right) || (k < 0 && v >= left)) return v;
+  const x = ((k > 0 ? right : left) - v) * Math.abs(k) / N; return v + Math.sign(x) * Math.floor(Math.abs(x) + .5);
+}
+function effective(t, o, k, volume = true) {
+  const v = state[opId(t, o, k)], c = carrier(t, o), cl = x => Math.min(127, Math.max(0, x));
+  if (k === 5) return c ? cl(v + (volume ? 127 - state[t + 1] : 0)) : cl(v - state[t + 2]);
+  if (!c) return v;
+  return k === 0 ? pull(v, state[t + 3], 31, 6, 31) : k === 1 || k === 2 ? pull(v, state[t + 4], 31, 4, 24) : k === 3 ? pull(v, state[t + 5], 15, 4, 15) : v;
+}
+const norm = id => def(id)[0][1](state[id]);
+const setNorm = (id, n) => { const v = def(id)[0][0](Math.min(1, Math.max(0, n))); state[id] = def(id)[5] ? Math.round(v) : v; };
+function num(id) { const d = def(id), s = state[id].toFixed(d[2]); return id === 120 ? '\u00b1' + s : d[6] && state[id] > 0 ? '+' + s : s.replace('-', '\u2212'); }
+const unit = id => def(id)[3], full = id => num(id) + (unit(id) ? ' ' + unit(id) : '');
+const syncText = () => state[110] ? SYNC[state[112]] : num(111) + ' ms';
+const offTrack = t => state[100] === 1 && t > 1000;
+function dimmed(id) {
+  if (id === 111) return state[100] === 1 || state[110] === 1;
+  if (id === 112) return state[100] === 1 || state[110] === 0;
+  if (id === 110 || id === 113) return state[100] === 1;
+  if (id === 141) return state[150] === 0;
+  if (id < 1000) return false;
+  const t = trackOf(id) * 1000, b = base(id);
+  if (b >= 900) return state[100] === 1;
+  if (b >= 100) return false;
+  if (offTrack(t) || (b === 40 && state[100] === 1)) return true;
+  if (b === 2) return state[t + 100] === 7;
+  return b > 20 && b % 10 > 0 && b < 70 && b !== 50 && !state[t + b - b % 10];
+}
+
+/* ---- 描画。VSTGUI にそのまま写せる命令だけを使う ---- */
+class Pen {
+  constructor(ctx, font) { this.c = ctx; this.font = font; this.texts = []; }
+  rect(x, y, w, h, col) { this.c.fillStyle = col; this.c.fillRect(x, y, w, h); }
+  frame(x, y, w, h, col, t = 1) { this.rect(x, y, w, t, col); this.rect(x, y + h - t, w, t, col); this.rect(x, y, t, h, col); this.rect(x + w - t, y, t, h, col); }
+  line(x1, y1, x2, y2, col, t = 1) { const c = this.c; c.strokeStyle = col; c.lineWidth = t; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+  disc(x, y, r, col) { const c = this.c; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+  text(s, x, y, size, col, align = 'left', bold = false, font = this.font) {
+    const c = this.c; c.font = `${bold ? 'bold ' : ''}${size}px ${font}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(s, x, y);
+    const w = c.measureText(s).width;
+    this.texts.push({ s, size, x: align === 'center' ? x - w / 2 : align === 'right' ? x - w : x, y: y - size * .76, w, h: size * .8 });
+    return w;
+  }
+  chevron(x, y, col) { this.line(x - 4, y - 2, x, y + 2, col, 2); this.line(x + 4, y - 2, x, y + 2, col, 2); }
+}
+const TAHOMA = 'Tahoma, sans-serif', MONO = 'Consolas, "Liberation Mono", monospace', HINT = 'Drag / Wheel: adjust     Shift: fine     Double-click: reset     Right-click: type a value';
+const T3 = [1000, 2000, 3000];
+
+// 前作の色。
+const P = { body: '#d8d0c0', light: '#ebe5d9', shade: '#a39b8c', panel: '#cbc3b4', lower: '#bcb8b0', groove: '#5a554d', print: '#3a4156', soft: '#666c7c',
+  faded: '#a19a8d', knob: '#4a4d55', knobEdge: '#2f3239', knobOff: '#b8b1a3', knobOffEdge: '#aaa395', pointer: '#f2ede2', btn: '#b89c70', btnShade: '#8d7550',
+  btnLight: '#d3bb93', slot: '#26282e', slotText: '#e6dcc6', ledOff: '#5b3a35', ledOn: '#ff4a30',
+  dimText: '#7f786b' };  // dimText だけは前作に無い。前作の faded では小さい値が読みにくいため、薄い文字だけ濃くした。
+function plate(g, x, y, w, h, label) {
+  g.rect(x, y, w, h, P.panel); g.rect(x, y, w, 1, P.shade); g.rect(x, y, 1, h, P.shade); g.rect(x, y + h - 1, w, 1, P.light); g.rect(x + w - 1, y, 1, h, P.light);
+  if (label) g.text(label, x + 10, y + 18, 12, P.print, 'left', true);
+}
+function title(g, x, y, size) {
+  const w = g.text('Retro-PC-', x, y, size, P.print, 'left', true), w2 = g.text('FM', x + w, y, size, P.print, 'left', true);
+  for (let yy = y - size + 3; yy < y + 4; yy += 3) g.rect(x + w, yy, w2 + 1, 1, P.body);
+}
+function louver(g, x, y, w, n) { for (let i = 0; i < n; i++) { g.rect(x, y + i * 6, w, 2, P.groove); g.rect(x, y + i * 6 + 2, w, 1, P.light); } }
+function led(g, x, y, on, w = 14, h = 8, dim = false) { g.rect(x, y, w, h, dim ? P.shade : P.slot); g.rect(x + 1, y + 1, w - 2, h - 2, dim ? P.knobOff : on ? P.ledOn : P.ledOff); }
+// 前作の押しボタン。押し込むと 1 ピクセル下がり、縁の明暗が入れ替わる。
+function button(g, p, on, dim) {
+  const { x, y, w, h } = p, d = on ? 1 : 0;
+  g.rect(x, y, w, h, dim ? P.shade : P.groove);
+  g.rect(x + 2, y + 2, w - 4, h - 4, dim ? P.panel : on ? P.btnShade : P.btnLight);
+  g.rect(x + 3, y + 3 + d, w - 5 - d, h - 5 - d, dim ? P.knobOffEdge : on ? P.btn : P.btnShade);
+  g.rect(x + 3, y + 3 + d, w - 6, h - 7, dim ? P.knobOff : P.btn);
+  return d;
+}
+// 名前と明かりが入った押しボタン。工夫のスイッチと区画の見出しを兼ねる。
+function cap(g, p, label, on, dim, lit = true) {
+  const { x, y, w, h } = p, d = on && lit ? 1 : 0, face = dim ? P.knobOff : P.btn;
+  g.rect(x, y, w, h, dim ? P.shade : P.groove);
+  g.rect(x + 2, y + 2, w - 4, h - 4, dim ? P.knobOffEdge : d ? P.btnShade : P.btnLight);
+  g.rect(x + 3 , y + 3 + d, w - 5 - d, h - 5 - d, dim ? P.knobOffEdge : P.btnShade); g.rect(x + 3, y + 3 + d, w - 6, h - 7, face);
+  const ink = dim ? '#7c7568' : '#22252f';
+  if (!lit) { g.text(label, x + w / 2, y + h / 2 + 4, 11, ink, 'center', true); return; }
+  g.text(label, x + 8, y + h / 2 + 4 + d, 11, ink, 'left', true);
+  g.rect(x + w - 16, y + h / 2 - 4, 10, 8, dim ? P.shade : P.slot); g.rect(x + w - 15, y + h / 2 - 3, 8, 6, dim ? P.knobOff : on ? P.ledOn : P.ledOff);
+}
+// 縦に倒すスイッチ。横に選択肢の名前を書く。sw は溝の幅。
+function lever(g, p, dim) {
+  const names = CHOICES[base(p.id)], n = names.length, row = p.h / n, sel = state[p.id], sw = 20;
+  g.rect(p.x, p.y, sw, p.h, dim ? P.knobOffEdge : P.slot);
+  g.rect(p.x + 2, p.y + sel * row + 2, sw - 4, row - 4, dim ? P.panel : P.light);
+  for (let i = -1; i <= 1; i++) g.rect(p.x + 6, p.y + (sel + .5) * row + i * 3 - .5, sw - 12, 1, P.shade);
+  names.forEach((s, i) => g.text(s, p.x + sw + 7, p.y + (i + .5) * row + 4, 11, dim ? P.dimText : i === sel ? P.print : P.soft, 'left', i === sel));
+}
+function menuBox(g, m) {
+  g.rect(m.x - 1, m.y - 1, m.w + 2, m.h + 2, P.print);
+  m.items.forEach((s, i) => { const hi = i === m.hover; g.rect(m.x, m.y + i * m.row, m.w, m.row, hi ? P.print : P.light);
+    g.text(s, m.x + 9, m.y + i * m.row + m.row / 2 + 4, 12, hi ? P.light : P.print, 'left', i === m.sel); });
+}
+
+const slotLamp = () => [0, 1, 2, 3].some(i => state[3900 + i] !== 0);
+const rule = (g, x, y, w) => { g.rect(x, y, w, 1, P.shade); g.rect(x, y + 1, w, 1, P.light); };
+const post = (g, x, y, h) => { g.rect(x, y, 1, h, P.shade); g.rect(x + 1, y, 1, h, P.light); };
+function dropdown(g, p, s, dim, size = 12) {
+  const ink = dim ? P.dimText : P.slotText;
+  g.rect(p.x, p.y, p.w, p.h, dim ? P.knobOff : P.slot); g.text(s, p.x + 7, p.y + p.h / 2 + size * .36, size, ink, 'left', true); g.chevron(p.x + p.w - 11, p.y + p.h / 2, ink);
+}
+// トラックの札。押すと詳細がそのトラックになる。選んだ札は暗い溝と同じ色で、詳細の見出しとそろえる。
+function tab(g, p) {
+  const on = selected === p.t, dim = offTrack(p.t);
+  g.rect(p.x, p.y, p.w, p.h, on ? P.slot : P.shade); if (!on) { g.rect(p.x + 1, p.y + 1, p.w - 2, p.h - 2, P.light); g.rect(p.x + 2, p.y + 2, p.w - 3, p.h - 3, P.body); }
+  led(g, p.x + 7, p.y + p.h / 2 - 5, lamp(p.t), 14, 10); g.text('TRACK ' + p.t / 1000, p.x + 27, p.y + p.h / 2 + 5, 13, on ? P.light : dim ? P.dimText : P.print, 'left', true);
+}
+
+/* ---- 詳細(2 案共通。幅だけ違う)。明るい面と暗い画面の 2 通り ---- */
+const LIGHT = { cell: '#ebe5d9', text: '#3a4156', head: '#3a4156', soft: '#5a554d', faded: '#a19a8d', bar: '#b89c70', barBg: '#d8d0c0', eff: '#a33420', box: '#4a4d55', boxInk: '#f2ede2', car: '#b89c70', carInk: '#22252f', line: '#3a4156', well: '#d8d0c0' };
+const DARK = { cell: '#17292f', text: '#f3f0dc', head: '#79c7c9', soft: '#9db3b6', faded: '#5f767b', bar: '#79c7c9', barBg: '#2c454d', eff: '#ffb43c', box: '#2c454d', boxInk: '#f3f0dc', car: '#e7a83b', carInk: '#1a1405', line: '#9db3b6', well: '#111f24' };
+const DW = [44, 44, 44, 44, 32, 60, 28, 32, 32, 56, 54];
+function buildDetail(d, x, y, w) {
+  const t = selected, add = (id, xx, yy, ww, h, kind, more) => d.parts.push({ id, x: xx, y: yy, w: ww, h, kind, ...more });
+  d.dt = { x, y, w, cols: [] };
+  ['STORE', 'COPY', 'PASTE'].forEach((s, i) => add(null, x + w - 202 + i * 65, y + 8, 60, 22, 'act', { act: s }));
+  add(t + 100, x + 38, y + 36, 28, 26, 'cell'); add(t + 101, x + 108, y + 36, 28, 26, 'cell');
+  const x0 = x + 192, room = w - 192 - 12, extra = (room - DW.reduce((a, b) => a + b, 0) - 20) / 11;
+  let cx = x0;
+  DW.forEach((dw, k) => {
+    const cw = Math.floor(dw + extra); d.dt.cols.push([cx, cw]);
+    for (let o = 0; o < 4; o++) {
+      if (k === 10) { if (t === 3000) add(3900 + o, cx, y + 52 + o * 29, cw, 26, 'cell'); }
+      else add(opId(t, o, k), cx, y + 52 + o * 29, cw, 26, k === 9 ? 'menu' : 'cell', { op: o, k });
+    }
+    cx += cw + 2;
+  });
+}
+function drawDetail(g, d) {
+  const { x, y, w, cols } = d.dt, h = 196, t = selected, C = dark ? DARK : LIGHT;
+  if (dark) { g.rect(x, y, w, h, P.groove); g.rect(x + 3, y + 3, w - 6, h - 6, '#0c1a1e'); } else plate(g, x, y, w, h);
+  g.rect(x + 10, y + 8, 74, 22, dark ? C.box : P.slot); g.text('TRACK ' + t / 1000, x + 47, y + 24, 13, P.light, 'center', true);
+  g.text(progName(t), x + 94, y + 24, 13, C.text, 'left', true);
+  g.text('ALG', x + 10, y + 54, 12, C.head, 'left', true); g.text('FB', x + 86, y + 54, 12, C.head, 'left', true);
+  drawAlg(g, C, x + 10, y + 68, 126, 98, state[t + 100]);
+  cols.forEach(([cx, cw], k) => { if (k < 10) g.text(COLS10[k], cx + cw / 2, y + 47, 11, C.head, 'center', true); else if (t === 3000) g.text('SLOT DT', cx + cw / 2, y + 47, 11, dimmed(3900) ? C.faded : C.head, 'center', true); });
+  for (let o = 0; o < 4; o++) { const yy = y + 52 + o * 29, c = carrier(t, o); g.rect(x + 150, yy + 3, 34, 20, c ? C.car : C.box); g.text('OP' + (o + 1), x + 167, yy + 17, 12, c ? C.carInk : C.boxInk, 'center', true); }
+  g.rect(x + 11, y + 176, 9, 9, C.car); g.text('OP heard directly (carrier)', x + 25, y + 185, 11, C.soft);
+  g.text('31', x + 194, y + 185, 12, C.text, 'left', false, MONO); g.line(x + 212, y + 178, x + 215, y + 181, C.eff, 1.5); g.line(x + 212, y + 184, x + 215, y + 181, C.eff, 1.5);
+  g.text('25', x + 219, y + 185, 12, C.eff, 'left', true, MONO); g.text('Small number: what sounds, after Volume and TONE \u00b1', x + 240, y + 185, 11, C.soft);
+  for (const p of d.parts) {
+    if (p.act) { if (dark) { g.frame(p.x, p.y, p.w, p.h, C.head); g.text(p.act, p.x + p.w / 2, p.y + 15, 11, C.head, 'center', true); } else { button(g, p, false, false); g.text(p.act, p.x + p.w / 2, p.y + 15, 11, '#22252f', 'center', true); } continue; }
+    if (!(p.id >= 1000 && base(p.id) >= 100)) continue;
+    const dim = dimmed(p.id), ink = dim ? C.faded : C.text;
+    g.rect(p.x, p.y, p.w, p.h, C.cell); if (!dark) { g.rect(p.x, p.y, p.w, 1, P.shade); g.rect(p.x, p.y, 1, p.h, P.shade); }
+    if (p.kind === 'menu') { const v = state[p.id]; g.text(v ? String(v - 1) : 'Off', p.x + 7, p.y + 18, 13, v ? ink : C.soft, 'left', false, MONO); g.chevron(p.x + p.w - 11, p.y + 13, C.soft); continue; }
+    const wide = p.op !== undefined && [0, 1, 2, 3, 5].includes(p.k);  // Simple の分が掛かる列は、右に実効値の場所を空ける
+    const e = wide ? effective(t, p.op, p.k) : state[p.id], right = wide ? p.x + p.w - (p.k === 5 ? 29 : 23) : p.x + p.w - 5;
+    g.text(num(p.id), right, p.y + 17, 15, ink, 'right', false, MONO);
+    if (e !== state[p.id]) { const a = right + 3, yy = p.y + 12; g.line(a, yy - 3, a + 3, yy, C.eff, 1.5); g.line(a, yy + 3, a + 3, yy, C.eff, 1.5); g.text(String(e), p.x + p.w - 3, p.y + 17, 11, C.eff, 'right', true, MONO); }
+    // 値の位置。符号つきは中央から。
+    const l = p.w - 8, v = norm(p.id), m = def(p.id)[6] ? .5 : 0, a = Math.min(m, v), z = Math.max(m, v);
+    g.rect(p.x + 4, p.y + p.h - 5, l, 2, C.barBg); if (z > a) g.rect(p.x + 4 + l * a, p.y + p.h - 5, l * (z - a), 2, dim ? C.faded : C.bar);
+  }
+}
+// ALG の図。[列, 行] は箱の位置、行は 0〜1 の割合。
+const ALGS = [
+  [[[0, .5], [1, .5], [2, .5], [3, .5]], [[0, 1], [1, 2], [2, 3]]], [[[0, .2], [0, .8], [1, .5], [2, .5]], [[0, 2], [1, 2], [2, 3]]],
+  [[[1, .2], [0, .8], [1, .8], [2, .5]], [[0, 3], [1, 2], [2, 3]]], [[[0, .2], [1, .2], [1, .8], [2, .5]], [[0, 1], [1, 3], [2, 3]]],
+  [[[0, .2], [1, .2], [0, .8], [1, .8]], [[0, 1], [2, 3]]], [[[0, .5], [1, .1], [1, .5], [1, .9]], [[0, 1], [0, 2], [0, 3]]],
+  [[[0, .1], [1, .1], [1, .5], [1, .9]], [[0, 1]]], [[[0, 0], [0, .333], [0, .667], [0, 1]], []]];
+function drawAlg(g, C, x, y, w, h, n) {
+  g.rect(x, y, w, h, C.well);
+  const [at, links] = ALGS[n], cols = Math.max(...at.map(a => a[0])) + 1, B = 16, pitch = 28, left = x + (w - (cols * pitch + 8)) / 2 + 4;
+  const X = i => left + at[i][0] * pitch, Y = i => y + 11 + at[i][1] * (h - 21 - B) , mid = i => Y(i) + B / 2, bus = left + cols * pitch;
+  for (const [a, b] of links) g.line(X(a) + B, mid(a), X(b), mid(b), C.line, 1.5);
+  const out = CARRIERS[n]; for (const i of out) g.line(X(i) + B, mid(i), bus, mid(i), C.car, 2);
+  g.rect(bus, Math.min(...out.map(mid)) - 1, 2, Math.max(...out.map(mid)) - Math.min(...out.map(mid)) + 2, C.car); const o = (Math.min(...out.map(mid)) + Math.max(...out.map(mid))) / 2; g.line(bus, o, bus + 8, o, C.car, 2);
+  // OP1 の戻り(FB)。
+  g.rect(X(0) - 5, Y(0) - 6, 1, B / 2 + 6, C.line); g.rect(X(0) - 5, Y(0) - 6, B + 9, 1, C.line); g.rect(X(0) + B + 3, Y(0) - 6, 1, B / 2 + 6, C.line); g.rect(X(0) - 5, mid(0), 5, 1, C.line);
+  g.rect(X(0) + B, mid(0), 4, 1, C.line);
+  for (let i = 0; i < 4; i++) { const c = out.includes(i); g.rect(X(i), Y(i), B, B, c ? C.car : C.box); g.text(String(i + 1), X(i) + B / 2, Y(i) + 12, 11, c ? C.carInk : C.boxInk, 'center', true); }
+}
+class Base {
+  knob(g, p, dim) {
+  const { cx: x, cy: y, r } = p, ink = dim ? P.dimText : P.print, at = v => Math.PI * (.75 + 1.5 * v);
+  for (let n = 0; n <= 10; n++) { const a = at(n / 10), dx = Math.cos(a), dy = Math.sin(a); g.line(x + dx * (r + 3), y + dy * (r + 3), x + dx * (r + 7), y + dy * (r + 7), ink, 1); }
+  g.disc(x, y, r, dim ? P.knobOffEdge : P.knobEdge); g.disc(x, y, r - 3, dim ? P.knobOff : P.knob);
+  const a = at(norm(p.id)), dx = Math.cos(a), dy = Math.sin(a);
+  g.line(x + dx * r * .25, y + dy * r * .25, x + dx * (r - 1), y + dy * (r - 1), dim ? P.faded : P.pointer, 3);
+  g.text(K[base(p.id)][4], x, y + 36, 11, ink, 'center'); g.text(full(p.id), x, y + 50, 11, ink, 'center', true);
+}
+  // 前作のスライドスイッチ。暗い溝の中の白い札が、選んだ側へ動く。
+  slide(g, p, dim) {
+    const names = CHOICES[base(p.id)], u = p.cuts = names.length === 3 ? [70, 70, 106] : names.map(() => p.w / 2);
+    let x = p.x;
+    g.rect(p.x, p.y, p.w, p.h, dim ? P.knobOffEdge : P.slot);
+    names.forEach((s, i) => {
+      const on = state[p.id] === i;
+      if (on) { g.rect(x + 2, p.y + 2, u[i] - 4, p.h - 4, dim ? P.panel : P.light); if (!dim) g.rect(x + 2, p.y + p.h - 3, u[i] - 4, 1, P.shade); }
+      g.text(s, x + u[i] / 2, p.y + 16, 12, dim ? (on ? P.dimText : P.groove) : on ? P.print : P.knobOff, 'center', on);
+      x += u[i];
+    });
+  }
+  grip(g, x, y, w, h, dim, across) {
+    const L = this.lightGrip, edge = dim ? P.shade : L ? P.groove : P.knobEdge, face = dim ? P.knobOff : L ? P.light : P.knob, mark = dim ? P.faded : L ? P.print : P.pointer;
+    g.rect(x, y, w, h, edge); g.rect(x + 2, y + 2, w - 4, h - 4, face);
+    if (across) g.rect(x + 2, y + h / 2 - 1, w - 4, 2, mark); else g.rect(x + w / 2 - 1, y + 2, 2, h - 4, mark);
+  }
+  fader(g, p, dim) {
+    const v = norm(p.id), slot = dim ? P.knobOffEdge : P.slot, tick = dim ? P.faded : P.print, ink = dim ? P.dimText : P.print, b = base(p.id);
+    if (p.axis === 'x') {
+      const y = p.y + p.h / 2, a = p.x + 7, l = p.w - 14, n = b === 1 ? 15 : 10;
+      for (let i = 0; i <= n; i++) g.rect(a + l * i / n - .5, y + 7, 1, 4, tick);
+      g.rect(a - 4, y - 2, l + 8, 4, slot); g.rect(a - 4, y + 2, l + 8, 1, P.light);
+      this.grip(g, a + l * v - 7, y - 10, 14, 20, dim, false);
+      return;
+    }
+    const a = p.y + 8, l = p.h - 16, x = p.cx;
+    for (let i = 0; i <= 10; i++) g.rect(x + 14, a + l * i / 10 - .5, i % 5 ? 3 : 6, 1, tick);
+    g.rect(x - 2, a - 4, 4, l + 8, slot); g.rect(x + 2, a - 4, 1, l + 8, P.light);
+    this.grip(g, x - 12, a + l * (1 - v) - 7, 24, 14, dim, true);
+    g.text(b === 2 ? 'Bright' : K[b][4], x, p.y + p.h + 14, 11, ink, 'center'); g.text(num(p.id), x, p.y + p.h + 28, 12, ink, 'center', true);
+    if (unit(p.id)) g.text(unit(p.id), x, p.y + p.h + 41, 11, ink, 'center');
+  }
+  body(g, low) {
+    const { w, h } = this;
+    g.rect(0, 0, w, h, P.body); g.rect(0, low, w, h - low, P.lower); g.rect(0, low - 1, w, 1, P.shade); g.rect(0, low, w, 1, P.light); g.rect(0, 0, w, 2, P.light); g.rect(0, h - 2, w, 2, P.shade);
+  }
+}
+
+/* ---- FM-A ---- */
+class DraftA extends Base {
+  constructor() { super(); this.w = 1200; this.h = 630; this.font = TAHOMA; this.build(); }
+  build() {
+    this.parts = []; this.rows = [54, 168, 282];
+    const add = (id, x, y, w, h, kind, more) => this.parts.push({ id, x, y, w, h, kind, ...more }), knob = (id, cx, cy) => add(id, cx - 25, cy - 25, 50, 50, 'knob', { cx, cy, r: 17 });
+    const dx = pending ? 876 : 920;
+    this.rows.forEach((y, i) => {
+      const t = T3[i], cy = y + 54;
+      add(null, 34, y + 8, 150, 26, 'tab', { t }); add(t + 50, 34, y + 42, 150, 24, 'menu');
+      knob(t + 1, 236, cy); [2, 3, 4, 5].forEach((b, k) => knob(t + b, 324 + k * 76, cy));
+      add(t + 20, 606, y + 6, 56, 22, 'sw'); [21, 22, 23].forEach((b, k) => knob(t + b, 636 + k * 74, cy));
+      add(t + 30, dx - 38, y + 6, 76, 22, 'sw'); knob(t + 31, dx, cy);
+      if (pending) { add(t + 60, 941, y + 6, 62, 22, 'sw'); knob(t + 61, 972, cy); }
+      add(t + 40, 1069, y + 6, 56, 22, 'sw');
+    });
+    buildDetail(this, 24, 406, 700);
+    const y = 406, z = 508;
+    add(100, 742, y + 30, 190, 44, 'seg', { axis: 'y', n: 2 });
+    add(150, 962, y + 34, 56, 24, 'push'); add(141, 1066, y + 28, 100, 44, 'seg', { axis: 'y', n: 2 });
+    add(110, 742, z + 30, 62, 44, 'seg', { axis: 'y', n: 2 }); knob(111, 838, z + 33); add(112, 876, z + 26, 78, 26, 'menu'); add(113, 964, z + 20, 100, 44, 'seg', { axis: 'y', n: 2 });
+    knob(120, 1126, z + 33);
+  }
+  draw(g) {
+    this.body(g, 398); title(g, 24, 37, 26); louver(g, 750, 12, 426, 6);
+    this.rows.forEach((y, i) => {
+      const t = T3[i], ink = offTrack(t) ? P.dimText : P.print, d = dimmed(t + 40) || !state[t + 40] ? P.dimText : P.print;
+      plate(g, 24, y, 1152, 110);
+      if (selected === t) { g.rect(24, y, 5, 110, P.slot); g.text('Detail below', 34, y + 99, 11, ink); }
+      if (t === 3000) { led(g, 34, y + 74, slotLamp()); g.text('SLOT DT', 54, y + 82, 11, dimmed(3900) ? P.dimText : P.print); }
+      for (const x of pending ? [196, 276, 594, 826, 926, 1018] : [196, 276, 594, 826, 1018]) post(g, x, y + 8, 94);
+      g.text('TONE \u00b1', 288, y + 21, 12, ink, 'left', true); g.text('0 = as the voice', 348, y + 21, 11, offTrack(t) ? P.dimText : P.soft);
+      g.text('Speed', 1097, y + 90, 11, d, 'center'); g.text(syncText(), 1097, y + 104, 11, d, 'center', true);
+    });
+    const y = 406, z = 508;
+    plate(g, 732, y, 212, 94, 'MODE'); plate(g, 952, y, 224, 94, 'VELOCITY'); plate(g, 732, z, 336, 94, 'ARP SPEED'); plate(g, 1076, z, 100, 94);
+    led(g, 868, y + 10, strayLamp()); g.text('CH 4-16', 888, y + 18, 11, P.print);
+    g.text('ch 1-3, 1 note each', 810, y + 45, 11, P.print); g.text('chords with Track 1', 810, y + 67, 11, P.print);
+    g.text('VOLUME STEPS', 1066, y + 18, 12, dimmed(141) ? P.dimText : P.print, 'left', true); led(g, 1028, y + 42, state[150] === 1);
+    g.text('On FM the two sound almost the same', 962, y + 87, 11, dimmed(141) ? P.dimText : P.print);
+    g.text('Sync', 915, z + 69, 11, dimmed(112) ? P.dimText : P.print, 'center'); g.text('Order', 964, z + 83, 11, dimmed(113) ? P.dimText : P.print);
+    for (const p of this.parts) {
+      if (p.kind === 'tab') { tab(g, p); continue; }
+      if (p.act || (p.id >= 1000 && base(p.id) >= 100)) continue;
+      const dim = base(p.id) === 50 && p.id > 1000 ? offTrack(p.id - 50) : dimmed(p.id);
+      if (p.kind === 'knob') this.knob(g, p, dim); else if (p.kind === 'menu') dropdown(g, p, p.id === 112 ? SYNC[state[112]] : progName(p.id - 50), dim, p.id === 112 ? 14 : 12);
+      else if (p.kind === 'seg') lever(g, p, dim); else if (p.kind === 'push') button(g, p, state[p.id] === 1, dim); else cap(g, p, SW[base(p.id)], state[p.id] === 1, dim);
+    }
+    drawDetail(g, this); g.text(message || HINT, this.w / 2, this.h - 11, 11, P.print, 'center');
+  }
+}
+
+/* ---- FM-B ---- */
+const COLS = [16, 290, 564], COLW = 266, SIDE = 848, SIDEW = 198;
+class DraftB extends Base {
+  constructor() { super(); this.w = 1072; this.h = 624; this.font = TAHOMA; this.build(); }
+  build() {
+    this.parts = [];
+    const add = (id, x, y, w, h, kind, more) => this.parts.push({ id, x, y, w, h, kind, ...more }), fader = (id, cx, y, h) => add(id, cx - 24, y, 48, h, 'fader', { axis: 'y', cx });
+    COLS.forEach((x, i) => {
+      const t = T3[i];
+      add(null, x + 8, 64, 92, 26, 'tab', { t }); add(t + 50, x + 104, 65, 154, 24, 'menu');
+      add(t + 1, x + 62, 96, 152, 26, 'fader', { axis: 'x' });
+      [2, 3, 4, 5].forEach((b, k) => fader(t + b, x + 33 + k * 49, 150, 62)); add(t + 40, x + 209, 136, 46, 27, 'sw');
+      add(t + 20, x + 10, 256, 58, 27, 'sw'); [21, 22, 23].forEach((b, k) => fader(t + b, x + 33 + k * 49, 284, 55));
+      const dx = pending ? 180 : 226; add(t + 30, x + dx - 30, 256, 60, 27, 'sw'); fader(t + 31, x + dx, 284, 55);
+      if (pending) { add(t + 60, x + 212, 256, 44, 27, 'sw'); fader(t + 61, x + 231, 284, 55); }
+    });
+    buildDetail(this, 16, 394, 814);
+    const x = SIDE, w = SIDEW, Y = this.ys = { arp: 186, bend: 338, vel: 404, vol: 446 };
+    add(100, x, 82, w, 24, 'seg', { axis: 'x', n: 2 });
+    add(110, x, Y.arp + 18, w, 24, 'seg', { axis: 'x', n: 2 }); add(111, x, Y.arp + 47, 118, 24, 'fader', { axis: 'x' }); add(112, x + 90, Y.arp + 76, 108, 24, 'menu'); add(113, x, Y.arp + 107, w, 24, 'seg', { axis: 'x', n: 2 });
+    add(120, x, Y.bend + 17, 118, 24, 'fader', { axis: 'x' }); add(150, x + 118, Y.vel, 56, 24, 'push'); add(141, x, Y.vol + 18, w, 24, 'seg', { axis: 'x', n: 2 });
+  }
+  draw(g) {
+    const x = SIDE, r = x + SIDEW, Y = this.ys, f = id => dimmed(id) ? P.dimText : P.print, hd = (s, y, c = P.print) => g.text(s, x, y + 12, 12, c, 'left', true);
+    this.body(g, 598); title(g, 16, 39, 26); louver(g, 564, 13, 492, 6);
+    COLS.forEach((cx, i) => {
+      const t = T3[i], ink = offTrack(t) ? P.dimText : P.print, d = dimmed(t + 40) || !state[t + 40] ? P.dimText : P.print;
+      plate(g, cx, 56, COLW, 330); if (selected === t) { g.rect(cx, 56, COLW, 4, P.slot); g.rect(cx + COLW / 2 - 24, 386, 48, 9, P.groove); }
+      g.text('Volume', cx + 10, 113, 12, ink); g.text(num(t + 1), cx + 256, 113, 13, ink, 'right', true);
+      rule(g, cx + 10, 128, COLW - 20); rule(g, cx + 10, 249, COLW - 20); post(g, cx + 203, 136, 104);
+      g.text('TONE \u00b1', cx + 10, 146, 12, ink, 'left', true); if (t === 3000) { led(g, cx + 112, 137, slotLamp()); g.text('SLOT DT', cx + 132, 146, 11, dimmed(3900) ? P.dimText : P.print); }
+      g.text('Speed', cx + 232, 226, 11, d, 'center'); g.text(syncText(), cx + 232, 240, 11, d, 'center', true);
+    });
+    plate(g, 838, 56, 218, 534); hd('MODE', 64);
+    g.text('Track: ch 1-3, 1 note each', x, 122, 11, P.print); g.text('Poly: chords with Track 1', x, 137, 11, P.print); led(g, x, 151, strayLamp()); g.text('CH 4-16', x + 21, 159, 12, P.print);
+    hd('ARP SPEED', Y.arp, f(110)); g.text(full(111), r, Y.arp + 64, 13, f(111), 'right', true); g.text('Sync', x, Y.arp + 93, 12, f(112));
+    hd('BEND RANGE', Y.bend); g.text(full(120), r, Y.bend + 34, 13, P.print, 'right', true); hd('VELOCITY', Y.vel + 4); led(g, x + 184, Y.vel + 8, state[150] === 1);
+    hd('VOLUME STEPS', Y.vol, f(141)); g.text('On FM the two sound', x, Y.vol + 60, 11, f(141)); g.text('almost the same', x, Y.vol + 75, 11, f(141));
+    for (const y of [Y.arp - 12, Y.bend - 12, Y.vel - 11]) rule(g, x, y, SIDEW);
+    for (const p of this.parts) {
+      if (p.kind === 'tab') { tab(g, p); continue; }
+      if (p.act || (p.id >= 1000 && base(p.id) >= 100)) continue;
+      const dim = base(p.id) === 50 && p.id > 1000 ? offTrack(p.id - 50) : dimmed(p.id);
+      if (p.kind === 'fader') this.fader(g, p, dim); else if (p.kind === 'menu') dropdown(g, p, p.id === 112 ? SYNC[state[112]] : progName(p.id - 50), dim);
+      else if (p.kind === 'seg') this.slide(g, p, dim); else if (p.kind === 'push') button(g, p, state[p.id] === 1, dim);
+      else { const on = state[p.id] === 1, d = button(g, p, on, dim); led(g, p.x + p.w / 2 - 9, p.y + 5 + d, on, 18, 6, dim); g.text(SW[base(p.id)], p.x + p.w / 2, p.y + 21 + d, 11, dim ? P.dimText : '#22252f', 'center', true); }
+    }
+    drawDetail(g, this); g.text(message || HINT, this.w / 2, this.h - 10, 11, P.print, 'center');
+  }
+}
+
+/* ---- 共通の操作 ---- */
+const drafts = [new DraftA(), new DraftB()];
+const rebuild = () => { drafts.forEach(d => { d.menu = null; d.build(); }); drawAll(); };
+function drawAll() {
+  const dpr = window.devicePixelRatio || 1;
+  for (const d of drafts) {
+    const k = dpr * Math.min(1, (d.canvas.parentElement.clientWidth || d.w) / d.w), pw = Math.round(d.w * k), ph = Math.round(d.h * k);
+    if (d.canvas.width !== pw || d.canvas.height !== ph) { d.canvas.width = pw; d.canvas.height = ph; }
+    d.canvas.style.width = d.w + 'px'; d.canvas.style.aspectRatio = d.w + ' / ' + d.h;
+    d.ctx.setTransform(pw / d.w, 0, 0, ph / d.h, 0, 0);
+    const g = new Pen(d.ctx, d.font);
+    d.draw(g); d.texts = g.texts;
+    if (d.menu) menuBox(g, d.menu);
+  }
+}
+const inside = (b, q) => q.x >= b.x && q.x < b.x + b.w && q.y >= b.y && q.y < b.y + b.h;
+function openMenu(d, p) {
+  const b = base(p.id || 0), t = selected;
+  let items, sel = -1, pick, row = 20;
+  if (p.act === 'STORE') {  // 実効値を置き、番号をそこへ移す。印の無い番号は初期の音色のまま
+    items = Array.from({ length: 12 }, (_, i) => `${no(64 + i)} ${bank[64 + i][0]}${bank[64 + i][2] ? '  (empty)' : ''}`);
+    pick = n => { const v = [state[t + 100], state[t + 101]]; for (let o = 0; o < 4; o++) for (let k = 0; k < 10; k++) v.push(effective(t, o, k, false)); bank[64 + n] = [bank[64 + n][0], v, false]; load(state, t, 64 + n); message = `Stored to ${no(64 + n)}`; };
+  } else if (p.id >= 1000 && b === 50) { const ids = [...Array(16).keys(), 64, 65, 66, 67]; items = ids.map(i => `${no(i)} ${bank[i][0]}`); sel = ids.indexOf(state[p.id]); row = 18; pick = n => load(state, p.id - 50, ids[n]); }
+  else if (p.id === 112) { items = SYNC; sel = state[112]; pick = n => { state[112] = n; }; }
+  else { items = ['Off', '0', '1', '2', '3', '4', '5', '6', '7']; sel = state[p.id]; pick = n => { state[p.id] = n; }; }
+  const h = row * items.length, w = Math.max(p.w, p.act ? 128 : 0), below = p.y + p.h + 2, y = below + h < d.h ? below : Math.max(2, p.y - h - 2);
+  d.menu = { x: Math.min(p.x, d.w - w - 4), y, w, h, row, items, sel, hover: sel, pick };
+}
+document.querySelectorAll('canvas').forEach((el, i) => {
+  const d = drafts[i]; d.canvas = el; d.ctx = el.getContext('2d'); d.menu = null; d.texts = [];
+  let drag = null;
+  const pos = e => { const r = el.getBoundingClientRect(); return { x: (e.clientX - r.x) * d.w / r.width, y: (e.clientY - r.y) * d.h / r.height }; };
+  const hit = q => d.parts.find(p => inside(p, q)), turns = p => p && ['knob', 'fader', 'cell'].includes(p.kind);
+  el.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const q = pos(e);
+    if (d.menu) { const m = d.menu; d.menu = null; if (inside(m, q)) m.pick(Math.floor((q.y - m.y) / m.row)); drawAll(); return; }
+    const p = hit(q);
+    if (!p) return;
+    if (turns(p)) { drag = { p, x: q.x, y: q.y, v: norm(p.id) }; el.setPointerCapture(e.pointerId); return; }
+    message = '';
+    if (p.kind === 'tab') { selected = p.t; rebuild(); return; }
+    if (p.act === 'COPY') { clip = TONE_IDS.map(b => state[selected + b]); message = 'Copied the voice as text'; }
+    else if (p.act === 'PASTE') { if (clip) clip.forEach((v, i) => { state[selected + TONE_IDS[i]] = v; }); message = clip ? 'Pasted the voice' : 'Nothing to paste'; }
+    else if (p.kind === 'menu' || p.act) openMenu(d, p);
+    else if (p.kind === 'sw' || p.kind === 'push') state[p.id] = 1 - state[p.id];
+    else if (p.cuts) { let r = q.x - p.x, n = 0; while (n < p.cuts.length - 1 && r >= p.cuts[n]) r -= p.cuts[n++]; state[p.id] = n; }
+    else state[p.id] = Math.min(p.n - 1, Math.floor((q.y - p.y) / p.h * p.n));
+    drawAll();
+  });
+  el.addEventListener('pointermove', e => {
+    const q = pos(e);
+    if (drag) {
+      const p = drag.p, len = p.kind === 'fader' ? (p.axis === 'x' ? p.w - 14 : p.h - 16) : Math.max(200, def(p.id)[5] || 0);
+      drag.v = Math.min(1, Math.max(0, drag.v + (p.axis === 'x' ? q.x - drag.x : drag.y - q.y) / len / (e.shiftKey ? 10 : 1)));
+      drag.x = q.x; drag.y = q.y; setNorm(p.id, drag.v); drawAll();
+    } else if (d.menu) { d.menu.hover = inside(d.menu, q) ? Math.floor((q.y - d.menu.y) / d.menu.row) : -1; drawAll(); }
+    else { const p = hit(q); el.style.cursor = !p ? 'default' : turns(p) ? (p.axis === 'x' ? 'ew-resize' : 'ns-resize') : 'pointer'; }
+  });
+  for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, () => { drag = null; });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('dblclick', e => { const p = hit(pos(e)); if (turns(p)) { state[p.id] = INITIAL[p.id]; drawAll(); } });
+  el.addEventListener('wheel', e => {
+    const p = hit(pos(e));
+    if (d.menu || !turns(p)) return;
+    e.preventDefault();
+    const step = def(p.id)[5] ? 1 / def(p.id)[5] : e.shiftKey ? .002 : .02;
+    setNorm(p.id, norm(p.id) - Math.sign(e.deltaY || e.deltaX) * step); drawAll();
+  }, { passive: false });
+});
+document.addEventListener('pointerdown', e => {
+  let closed = false;
+  for (const d of drafts) if (d.menu && e.target !== d.canvas) { d.menu = null; closed = true; }
+  if (closed) drawAll();
+}, true);
+function preset(name) {
+  message = '';
+  if (name === 'poly') state[100] = 1; else Object.assign(state, name === 'initial' ? INITIAL : EXAMPLE);
+  drafts.forEach(d => { d.menu = null; }); drawAll();
+}
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => preset(b.dataset.preset)));
+const setPending = v => { pending = v; if (!v) for (const t of T3) state[t + 60] = 0; rebuild(); };
+const setTheme = v => { dark = v; drawAll(); }, select = t => { selected = t; rebuild(); };
+document.getElementById('theme').addEventListener('click', () => setTheme(!dark));
+document.getElementById('pending').addEventListener('click', () => setPending(!pending));
+window.addEventListener('resize', drawAll);
+// 自動の確認と撮影のための口。
+window.RPS = { drafts, state, preset, setTheme, select, effective, def, setNorm, setPending, draw: drawAll };
+drawAll();
+</script>
+</body>
+</html>

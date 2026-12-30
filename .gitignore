@@ -1,0 +1,5 @@
+/build*/
+__pycache__/
+/demo/core-listen/
+/demo/voices/
+/ui/screens/

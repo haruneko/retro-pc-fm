@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro-PC-FM 画面の原本</title>
+<style>
+  body { margin: 0; padding: 32px 16px; background: #55585c; }
+  #stage { position: relative; width: 1072px; max-width: 100%; margin: 0 auto; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  /* 数値の入力欄。プラグインでは OS の入力欄(VSTGUI の CTextEdit)になる。 */
+  #entry { position: absolute; display: none; box-sizing: border-box; margin: 0; padding: 0; border: 0;
+           border-radius: 0; outline: none; text-align: center; font-weight: bold; }
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="view" aria-label="Retro-PC-FM の画面"></canvas>
+<input id="entry" type="text" autocomplete="off" spellcheck="false" maxlength="255" aria-label="数値の入力">
+</div>
+<!-- 位置・大きさ・色の原本。C++ 側の定数はここから gen_layout.py で作る。
+  items: 画面に 1 つずつの部品。param はパラメータの番号。
+  tracks と trackItems: trackItems の部品を、tracks の数だけ作る。x は列の左端から、param は下 3 桁。tracks が付いた部品は、その番号のトラックだけ。
+  detailItems: 詳細の部品。3 トラックぶんを同じ場所に作り、選んだトラックのものだけ出す。x は画面の左端から、param は下 3 桁。
+  dim: どれか 1 つでも当たれば薄く描く。param は同じトラックの下 3 桁、global は全体の番号、tracksOff は「3 トラックとも 0」。tracks の dim は、その列の全部に効く。show: 全部当たる時だけ出す。
+  color は colors の名前。text の y は文字の基線。voiceList: 音色の一覧の寸法と文。
+  algorithms: ALG 0〜7 の図。at はオペレーター 1〜4 の箱の [列, 行](行は 0〜1 の割合)、links はつなぐ線の [元, 先](0 がオペレーター 1)。 -->
+<script type="application/json" id="rpf-layout">
+{
+  "width": 1072,
+  "height": 776,
+  "lowerY": 742,
+  "font": "Tahoma",
+  "monoFont": "Consolas",
+  "colors": {
+    "body": "#d8d0c0",
+    "bodyLight": "#ebe5d9",
+    "bodyShade": "#a39b8c",
+    "panel": "#cbc3b4",
+    "lower": "#bcb8b0",
+    "groove": "#5a554d",
+    "print": "#3a4156",
+    "printSoft": "#666c7c",
+    "dimText": "#7f786b",
+    "faded": "#a19a8d",
+    "knob": "#4a4d55",
+    "knobEdge": "#2f3239",
+    "knobOff": "#b8b1a3",
+    "knobOffEdge": "#aaa395",
+    "pointer": "#f2ede2",
+    "button": "#b89c70",
+    "buttonShade": "#8d7550",
+    "buttonLight": "#d3bb93",
+    "buttonText": "#22252f",
+    "slot": "#26282e",
+    "slotText": "#e6dcc6",
+    "ledOff": "#5b3a35",
+    "ledOn": "#ff4a30",
+    "screen": "#0c1a1e",
+    "screenCell": "#17292f",
+    "screenText": "#f3f0dc",
+    "screenHead": "#79c7c9",
+    "screenSoft": "#9db3b6",
+    "screenFaded": "#5f767b",
+    "accent": "#e7a83b",
+    "accentText": "#1a1405",
+    "screenBox": "#2c454d",
+    "screenWell": "#111f24",
+    "sound": "#ffb43c"
+  },
+  "entry": { "h": 18, "size": 12 },
+  "voiceList": { "rows": 16, "rowH": 20, "headH": 24, "footH": 24, "backH": 26, "pad": 8, "presetW": 128, "userW": 86, "presetHead": "VOICES  1-64", "userHead": "YOUR VOICES  65-128", "storeHead": "STORE TO  65-128", "legend": "gray: still the first voice (E.Piano)", "storeW": 0 },
+  "algorithms": [
+    { "at": [[0, 0.5], [1, 0.5], [2, 0.5], [3, 0.5]], "links": [[0, 1], [1, 2], [2, 3]] },
+    { "at": [[0, 0.2], [0, 0.8], [1, 0.5], [2, 0.5]], "links": [[0, 2], [1, 2], [2, 3]] },
+    { "at": [[1, 0.2], [0, 0.8], [1, 0.8], [2, 0.5]], "links": [[0, 3], [1, 2], [2, 3]] },
+    { "at": [[0, 0.2], [1, 0.2], [1, 0.8], [2, 0.5]], "links": [[0, 1], [1, 3], [2, 3]] },
+    { "at": [[0, 0.2], [1, 0.2], [0, 0.8], [1, 0.8]], "links": [[0, 1], [2, 3]] },
+    { "at": [[0, 0.5], [1, 0.1], [1, 0.5], [1, 0.9]], "links": [[0, 1], [0, 2], [0, 3]] },
+    { "at": [[0, 0.1], [1, 0.1], [1, 0.5], [1, 0.9]], "links": [[0, 1]] },
+    { "at": [[0, 0], [0, 0.333], [0, 0.667], [0, 1]], "links": [] }
+  ],
+  "items": [
+    { "type": "title", "x": 16, "y": 41, "size": 26, "solid": "Retro-PC-", "striped": "FM" },
+    { "type": "louver", "x": 564, "y": 15, "w": 492, "lines": 6, "pitch": 6 },
+    { "type": "panel", "x": 838, "y": 60, "w": 218, "h": 512 },
+    { "type": "text", "x": 848, "y": 80, "size": 12, "text": "MODE", "color": "print", "bold": true },
+    { "type": "lamp", "lamp": "stray", "x": 981, "y": 72, "w": 14, "h": 8 },
+    { "type": "text", "x": 1046, "y": 80, "size": 12, "text": "CH 4-16", "color": "print", "align": "right" },
+    { "type": "slide", "param": 100, "x": 848, "y": 86, "w": 198, "h": 24, "labels": ["Track", "Poly"], "cuts": [99, 99] },
+    { "type": "rule", "x": 848, "y": 119, "w": 198 },
+    { "type": "text", "x": 848, "y": 146, "size": 11, "text": "Track: ch 1-3, 1 note each", "color": "print" },
+    { "type": "text", "x": 848, "y": 162, "size": 11, "text": "Poly: chords with Track 1", "color": "print" },
+    { "type": "rule", "x": 848, "y": 207, "w": 198 },
+    { "type": "text", "x": 848, "y": 228, "size": 12, "text": "ARP SPEED", "color": "print", "bold": true, "dim": [{ "global": 100, "is": 1 }, { "tracksOff": 40 }] },
+    { "type": "slide", "param": 110, "x": 848, "y": 234, "w": 198, "h": 24, "labels": ["Time", "Sync"], "cuts": [99, 99], "dim": [{ "global": 100, "is": 1 }] },
+    { "type": "hfader", "param": 111, "x": 848, "y": 263, "w": 118, "h": 24, "ticks": 11, "valueX": 1046, "valueY": 280, "valueW": 76, "dim": [{ "global": 100, "is": 1 }, { "global": 110, "is": 1 }] },
+    { "type": "text", "x": 848, "y": 309, "size": 12, "text": "Sync", "color": "print", "dim": [{ "global": 100, "is": 1 }, { "global": 110, "is": 0 }] },
+    { "type": "menu", "param": 112, "x": 938, "y": 292, "w": 108, "h": 24, "dim": [{ "global": 100, "is": 1 }, { "global": 110, "is": 0 }] },
+    { "type": "slide", "param": 113, "x": 848, "y": 323, "w": 198, "h": 24, "labels": ["Low First", "Press Order"], "cuts": [99, 99], "dim": [{ "global": 100, "is": 1 }] },
+    { "type": "rule", "x": 848, "y": 353, "w": 198 },
+    { "type": "text", "x": 848, "y": 372, "size": 12, "text": "BEND RANGE", "color": "print", "bold": true },
+    { "type": "hfader", "param": 120, "x": 848, "y": 377, "w": 118, "h": 24, "ticks": 11, "valueX": 1046, "valueY": 394, "valueW": 76 },
+    { "type": "rule", "x": 848, "y": 404, "w": 198 },
+    { "type": "text", "x": 848, "y": 425, "size": 12, "text": "ECHO", "color": "print", "bold": true, "dim": [{ "tracksOff": 60 }] },
+    { "type": "slide", "param": 171, "x": 904, "y": 409, "w": 142, "h": 24, "labels": ["Time", "Next Note"], "cuts": [71, 71] },
+    { "type": "hfader", "param": 170, "x": 848, "y": 437, "w": 118, "h": 24, "ticks": 11, "valueX": 1046, "valueY": 454, "valueW": 76, "dim": [{ "global": 171, "is": 1 }] },
+    { "type": "rule", "x": 848, "y": 464, "w": 198 },
+    { "type": "text", "x": 848, "y": 482, "size": 12, "text": "VELOCITY", "color": "print", "bold": true },
+    { "type": "push", "param": 150, "x": 848, "y": 487, "w": 56, "h": 24, "ledX": 914, "ledY": 495 },
+    { "type": "text", "x": 848, "y": 530, "size": 12, "text": "VOLUME STEPS", "color": "print", "bold": true, "dim": [{ "global": 150, "is": 0 }] },
+    { "type": "text", "x": 1046, "y": 530, "size": 11, "text": "almost same on FM", "color": "print", "align": "right", "dim": [{ "global": 150, "is": 0 }] },
+    { "type": "slide", "param": 141, "x": 848, "y": 536, "w": 198, "h": 24, "labels": ["16 Steps", "Smooth"], "cuts": [99, 99], "dim": [{ "global": 150, "is": 0 }] },
+    { "type": "hint", "x": 536, "y": 763, "size": 11, "text": "Drag / Wheel: adjust     Shift: fine     Double-click: reset     Right-click: type a value" }
+  ],
+  "tracks": [
+    { "number": 1, "param": 1000, "x": 16 },
+    { "number": 2, "param": 2000, "x": 290, "dim": [{ "global": 100, "is": 1 }] },
+    { "number": 3, "param": 3000, "x": 564, "dim": [{ "global": 100, "is": 1 }] }
+  ],
+  "trackItems": [
+    { "type": "panel", "x": 0, "y": 60, "w": 266, "h": 512 },
+    { "type": "tab", "x": 4, "y": 70, "w": 100, "h": 24, "label": "TRACK {track}" },
+    { "type": "selection", "x": 0, "y": 60, "w": 266, "h": 4, "text": "Detail below", "textX": 256, "textY": 87, "jointX": 109, "jointY": 572, "jointW": 48, "jointH": 9 },
+    { "type": "lamp", "lamp": "slot", "x": 112, "y": 78, "w": 14, "h": 8, "tracks": [3] },
+    { "type": "text", "x": 131, "y": 87, "size": 11, "text": "SLOT DT", "color": "print", "tracks": [3] },
+    { "type": "voice", "x": 10, "y": 104, "w": 246, "h": 24, "size": 12 },
+    { "type": "text", "x": 10, "y": 155, "size": 12, "text": "Volume", "color": "print" },
+    { "type": "hfader", "param": 1, "x": 62, "y": 138, "w": 152, "h": 26, "ticks": 16, "valueX": 256, "valueY": 155, "valueW": 42 },
+    { "type": "text", "x": 10, "y": 195, "size": 12, "text": "TONE ±", "color": "print", "bold": true },
+    { "type": "text", "x": 256, "y": 195, "size": 11, "text": "0 = as the voice", "color": "printSoft", "align": "right" },
+    { "type": "vfader", "param": 2, "x": 9, "y": 209, "w": 48, "h": 92, "label": "Brightness", "dim": [{ "param": 100, "is": 7 }] },
+    { "type": "vfader", "param": 3, "x": 58, "y": 209, "w": 48, "h": 92, "label": "Attack" },
+    { "type": "vfader", "param": 4, "x": 107, "y": 209, "w": 48, "h": 92, "label": "Decay" },
+    { "type": "vfader", "param": 5, "x": 156, "y": 209, "w": 48, "h": 92, "label": "Release" },
+    { "type": "rule", "x": 10, "y": 171, "w": 246 },
+    { "type": "rule", "x": 10, "y": 346, "w": 246 },
+    { "type": "rule", "x": 10, "y": 525, "w": 246 },
+    { "type": "toggle", "param": 20, "x": 10, "y": 351, "w": 58, "h": 27, "label": "VIB" },
+    { "type": "vfader", "param": 21, "x": 9, "y": 383, "w": 48, "h": 92, "label": "Delay", "dim": [{ "param": 20, "is": 0 }] },
+    { "type": "vfader", "param": 22, "x": 58, "y": 383, "w": 48, "h": 92, "label": "Rate", "dim": [{ "param": 20, "is": 0 }] },
+    { "type": "vfader", "param": 23, "x": 107, "y": 383, "w": 48, "h": 92, "label": "Depth", "dim": [{ "param": 20, "is": 0 }] },
+    { "type": "toggle", "param": 30, "x": 150, "y": 351, "w": 60, "h": 27, "label": "DETUNE" },
+    { "type": "vfader", "param": 31, "x": 156, "y": 383, "w": 48, "h": 92, "label": "Amount", "dim": [{ "param": 30, "is": 0 }] },
+    { "type": "toggle", "param": 60, "x": 212, "y": 351, "w": 44, "h": 27, "label": "ECHO" },
+    { "type": "vfader", "param": 61, "x": 207, "y": 383, "w": 48, "h": 92, "label": "Level", "dim": [{ "param": 60, "is": 0 }] },
+    { "type": "toggle", "param": 40, "x": 10, "y": 533, "w": 58, "h": 27, "label": "ARP", "dim": [{ "global": 100, "is": 1 }] },
+    { "type": "text", "x": 82, "y": 551, "size": 12, "text": "Speed", "color": "print", "dim": [{ "global": 100, "is": 1 }, { "param": 40, "is": 0 }] },
+    { "type": "speed", "x": 256, "y": 551, "size": 13, "dim": [{ "global": 100, "is": 1 }, { "param": 40, "is": 0 }] }
+  ],
+  "detailItems": [
+    { "type": "screen", "x": 16, "y": 580, "w": 1040, "h": 154 },
+    { "type": "trackChip", "x": 26, "y": 590, "w": 74, "h": 24 },
+    { "type": "voiceName", "x": 108, "y": 607, "size": 13 },
+    { "type": "screenButton", "action": "store", "label": "STORE", "x": 899, "y": 590, "w": 47, "h": 24 },
+    { "type": "screenButton", "action": "copy", "label": "COPY", "x": 949, "y": 590, "w": 47, "h": 24 },
+    { "type": "screenButton", "action": "paste", "label": "PASTE", "x": 999, "y": 590, "w": 47, "h": 24 },
+    { "type": "text", "x": 27, "y": 644, "size": 12, "text": "ALG", "color": "screenHead", "bold": true },
+    { "type": "cell", "param": 100, "x": 56, "y": 626, "w": 34, "h": 27 },
+    { "type": "text", "x": 27, "y": 678, "size": 12, "text": "FB", "color": "screenHead", "bold": true },
+    { "type": "cell", "param": 101, "x": 56, "y": 660, "w": 34, "h": 27 },
+    { "type": "algorithm", "param": 100, "x": 100, "y": 622, "w": 138, "h": 102, "box": 16, "pitch": 28 },
+    { "type": "text", "x": 318.5, "y": 600, "size": 11, "text": "AR", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 373.5, "y": 600, "size": 11, "text": "DR", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 428.5, "y": 600, "size": 11, "text": "SR", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 483.5, "y": 600, "size": 11, "text": "RR", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 532.5, "y": 600, "size": 11, "text": "SL", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 589.5, "y": 600, "size": 11, "text": "TL", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 644.5, "y": 600, "size": 11, "text": "KS", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 685.5, "y": 600, "size": 11, "text": "ML", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 728.5, "y": 600, "size": 11, "text": "DT", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 783.5, "y": 600, "size": 11, "text": "SSG-EG", "color": "screenHead", "align": "center", "bold": true },
+    { "type": "text", "x": 849.5, "y": 600, "size": 11, "text": "SLOT DT", "color": "screenHead", "align": "center", "bold": true, "tracks": [3], "dim": [{ "global": 100, "is": 1 }], "dimColor": "screenFaded" },
+    { "type": "opTag", "op": 1, "x": 250, "y": 610, "w": 36, "h": 21 },
+    { "type": "cell", "param": 200, "x": 292, "y": 607, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 201, "x": 347, "y": 607, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 202, "x": 402, "y": 607, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 203, "x": 457, "y": 607, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 204, "x": 512, "y": 607, "w": 41, "h": 27 },
+    { "type": "cell", "param": 205, "x": 555, "y": 607, "w": 69, "h": 27, "soundW": 31 },
+    { "type": "cell", "param": 206, "x": 626, "y": 607, "w": 37, "h": 27 },
+    { "type": "cell", "param": 207, "x": 665, "y": 607, "w": 41, "h": 27 },
+    { "type": "cell", "param": 208, "x": 708, "y": 607, "w": 41, "h": 27 },
+    { "type": "cellMenu", "param": 209, "x": 751, "y": 607, "w": 65, "h": 27 },
+    { "type": "cell", "param": 900, "x": 818, "y": 607, "w": 63, "h": 27, "tracks": [3], "dim": [{ "global": 100, "is": 1 }] },
+    { "type": "opTag", "op": 2, "x": 250, "y": 640, "w": 36, "h": 21 },
+    { "type": "cell", "param": 220, "x": 292, "y": 637, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 221, "x": 347, "y": 637, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 222, "x": 402, "y": 637, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 223, "x": 457, "y": 637, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 224, "x": 512, "y": 637, "w": 41, "h": 27 },
+    { "type": "cell", "param": 225, "x": 555, "y": 637, "w": 69, "h": 27, "soundW": 31 },
+    { "type": "cell", "param": 226, "x": 626, "y": 637, "w": 37, "h": 27 },
+    { "type": "cell", "param": 227, "x": 665, "y": 637, "w": 41, "h": 27 },
+    { "type": "cell", "param": 228, "x": 708, "y": 637, "w": 41, "h": 27 },
+    { "type": "cellMenu", "param": 229, "x": 751, "y": 637, "w": 65, "h": 27 },
+    { "type": "cell", "param": 901, "x": 818, "y": 637, "w": 63, "h": 27, "tracks": [3], "dim": [{ "global": 100, "is": 1 }] },
+    { "type": "opTag", "op": 3, "x": 250, "y": 670, "w": 36, "h": 21 },
+    { "type": "cell", "param": 240, "x": 292, "y": 667, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 241, "x": 347, "y": 667, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 242, "x": 402, "y": 667, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 243, "x": 457, "y": 667, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 244, "x": 512, "y": 667, "w": 41, "h": 27 },
+    { "type": "cell", "param": 245, "x": 555, "y": 667, "w": 69, "h": 27, "soundW": 31 },
+    { "type": "cell", "param": 246, "x": 626, "y": 667, "w": 37, "h": 27 },
+    { "type": "cell", "param": 247, "x": 665, "y": 667, "w": 41, "h": 27 },
+    { "type": "cell", "param": 248, "x": 708, "y": 667, "w": 41, "h": 27 },
+    { "type": "cellMenu", "param": 249, "x": 751, "y": 667, "w": 65, "h": 27 },
+    { "type": "cell", "param": 902, "x": 818, "y": 667, "w": 63, "h": 27, "tracks": [3], "dim": [{ "global": 100, "is": 1 }] },
+    { "type": "opTag", "op": 4, "x": 250, "y": 700, "w": 36, "h": 21 },
+    { "type": "cell", "param": 260, "x": 292, "y": 697, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 261, "x": 347, "y": 697, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 262, "x": 402, "y": 697, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 263, "x": 457, "y": 697, "w": 53, "h": 27, "soundW": 25 },
+    { "type": "cell", "param": 264, "x": 512, "y": 697, "w": 41, "h": 27 },
+    { "type": "cell", "param": 265, "x": 555, "y": 697, "w": 69, "h": 27, "soundW": 31 },
+    { "type": "cell", "param": 266, "x": 626, "y": 697, "w": 37, "h": 27 },
+    { "type": "cell", "param": 267, "x": 665, "y": 697, "w": 41, "h": 27 },
+    { "type": "cell", "param": 268, "x": 708, "y": 697, "w": 41, "h": 27 },
+    { "type": "cellMenu", "param": 269, "x": 751, "y": 697, "w": 65, "h": 27 },
+    { "type": "cell", "param": 903, "x": 818, "y": 697, "w": 63, "h": 27, "tracks": [3], "dim": [{ "global": 100, "is": 1 }] },
+    { "type": "soundSample", "x": 899, "y": 640 },
+    { "type": "text", "x": 937, "y": 640, "size": 11, "text": "Small number:", "color": "screenSoft" },
+    { "type": "text", "x": 899, "y": 655, "size": 11, "text": "what sounds, after", "color": "screenSoft" },
+    { "type": "text", "x": 899, "y": 670, "size": 11, "text": "Volume and TONE ±", "color": "screenSoft" },
+    { "type": "text", "x": 915, "y": 696, "size": 11, "text": "OP heard directly", "color": "screenSoft" },
+    { "type": "text", "x": 915, "y": 711, "size": 11, "text": "(carrier)", "color": "screenSoft" },
+    { "type": "swatch", "x": 899, "y": 687, "w": 10, "h": 10, "color": "accent" }
+  ]
+}
+</script>
+<script>
+'use strict';
+const L = JSON.parse(document.getElementById('rpf-layout').textContent), C = L.colors;
+// 値の範囲、曲線、初期値、表示の原本は core/src/params.cpp。ここは見た目を動かすための写し。
+const SYNC = ['1/4', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T', '1/64', '1/64T', '1/128', '1/128T', '1/256', '1/256T'];
+// to は正規化値から実際の値、from はその逆。steps は整数の時の段の数。
+const linear = (min, max, init, digits, unit, more) => ({ min, max, init, digits, unit, to: n => min + (max - min) * n, from: v => (v - min) / (max - min), ...more });
+const integer = (min, max, init, more) => linear(min, max, init, 0, '', { steps: max - min, ...more });
+const power = (max, k, init, digits, unit) => ({ min: 0, max, init, digits, unit, to: n => max * n ** k, from: v => (v / max) ** (1 / k) });
+const ratio = (min, max, init, digits, unit) => ({ min, max, init, digits, unit, to: n => min * (max / min) ** n, from: v => Math.log(v / min) / Math.log(max / min) });
+const choice = init => ({ init });
+const GLOBAL = {
+  100: choice(0), 110: choice(1), 111: ratio(1, 200, 20, 1, 'ms'), 112: choice(8), 113: choice(0), 120: integer(0, 24, 2, { unit: 'st' }), 141: choice(0), 150: choice(1), 170: ratio(50, 2000, 400, 1, 'ms'), 171: choice(0),
+};
+const TRACK = {
+  1: integer(0, 127, 127), 2: integer(-32, 32, 0, { sign: true }), 3: integer(-31, 31, 0, { sign: true }), 4: integer(-31, 31, 0, { sign: true }), 5: integer(-15, 15, 0, { sign: true }),
+  20: choice(0), 21: power(2000, 3, 300, 1, 'ms'), 22: ratio(.1, 20, 6, 2, 'Hz'), 23: power(200, 2, 20, 1, 'ct'), 30: choice(0), 31: integer(-64, 64, 2, { sign: true }),
+  40: choice(0), 50: choice(0), 60: choice(0), 61: linear(-15, 0, -4, 1, '', { read: (v, signed) => signed ? v : -v }),  // 符号の無い 4 は -4 と読む
+  100: integer(0, 7, 4), 101: integer(0, 7, 5),
+};
+// DT の符号の無い数は、原典のレジスタの書き方として読む(4 は 0、5〜7 は -1〜-3)。
+const readDt = (v, signed) => { if (signed) return v; v = Math.floor(v + .5); return v > 7 ? null : v < 4 ? v : 4 - v; };
+const OP_MAX = [31, 31, 31, 15, 15, 127, 3, 15];  // AR、DR、SR、RR、SL、TL、KS、ML
+for (let o = 0; o < 4; o++) {
+  OP_MAX.forEach((max, k) => { TRACK[200 + 20 * o + k] = integer(0, max, 0); });
+  TRACK[208 + 20 * o] = integer(-3, 3, 0, { sign: true, read: readDt });
+  TRACK[209 + 20 * o] = choice(0);           // SSG-EG。0 が Off、1〜8 が形 0〜7
+  TRACK[900 + o] = integer(-255, 255, 0, { sign: true });  // Track 3 だけで使う
+}
+// 音色の 42 個。用意した音色の原本は core/src/tones.cpp(同じ値か test_gen_layout.py で見る)。DT は -3〜+3。
+const TONE_IDS = [100, 101];
+for (let o = 0; o < 4; o++) for (let k = 0; k < 10; k++) TONE_IDS.push(200 + 20 * o + k);
+const SIMPLE = [2, 3, 4, 5], SLOTS = [900, 901, 902, 903];
+const BACK_IDS = t => [...TONE_IDS, ...SIMPLE, ...(t === 3000 ? SLOTS : [])];
+const E = [4, 5, 31,8,0,7,2,38,1,1,0,0, 31,7,2,7,2,2,1,1,0,0, 31,14,0,7,4,45,1,14,0,0, 31,9,3,7,3,10,1,1,0,0];
+const mk = (alg, fb, ...ops) => [alg, fb, ...ops.flat()];
+const BANK = [['E.Piano', E],
+  ['Synth Bass', mk(2, 6, [31,13,0,9,4,31,1,1,0,0], [31,17,0,9,5,40,1,3,0,0], [31,14,0,9,4,27,1,1,0,0], [31,9,3,10,2,2,1,1,0,0])],
+  ['Slap Bass', mk(2, 5, [31,19,0,9,9,16,1,8,0,0], [31,13,4,9,5,28,0,3,0,0], [31,11,3,9,3,24,1,1,0,0], [31,9,5,10,2,1,1,1,0,0])],
+  ['Brass', mk(4, 6, [15,9,0,8,2,22,0,1,0,0], [18,8,0,8,1,6,0,1,0,0], [14,9,0,8,2,26,0,1,1,0], [17,8,0,8,1,8,0,1,-1,0])],
+  ['Strings', mk(4, 5, [14,6,0,5,1,33,0,1,2,0], [11,6,0,6,1,8,0,1,2,0], [13,6,0,5,1,36,0,2,-2,0], [11,6,0,6,1,8,0,1,-2,0])],
+  ['Lead Saw', mk(0, 7, [31,0,0,10,0,34,0,1,0,0], [31,0,0,10,0,42,0,1,0,0], [31,8,0,10,1,30,0,1,0,0], [28,8,0,10,1,3,0,1,0,0])],
+  ['Lead Square', mk(4, 0, [31,0,0,10,0,31,0,2,0,0], [29,6,0,10,1,10,0,1,0,0], [31,0,0,10,0,36,0,2,0,0], [29,6,0,10,1,11,0,1,1,0])],
+  ['Organ', mk(7, 3, [31,0,0,11,0,7,0,1,0,0], [31,0,0,11,0,13,0,2,0,0], [31,0,0,11,0,16,0,3,0,0], [31,0,0,11,0,24,0,8,0,0])],
+  ['Bell', mk(4, 0, [31,6,3,5,3,36,0,7,0,0], [31,7,4,5,2,8,1,2,0,0], [31,5,3,5,3,34,0,5,0,0], [31,6,3,5,2,4,1,1,0,0])],
+  ['Marimba', mk(4, 0, [31,20,0,9,15,36,1,4,0,0], [31,12,11,7,5,1,1,1,0,0], [31,22,0,9,15,34,1,10,0,0], [31,18,0,9,15,16,1,4,0,0])],
+  ['Clav', mk(2, 6, [31,10,3,10,3,34,1,4,0,0], [31,12,4,10,4,32,1,3,0,0], [31,9,3,10,2,25,1,1,0,0], [31,9,7,11,2,2,1,1,0,0])],
+  ['Harpsichord', mk(3, 5, [31,9,2,9,2,36,1,5,0,0], [31,8,2,9,1,28,0,1,0,0], [31,9,2,9,2,31,1,7,0,0], [31,9,6,10,2,2,1,1,0,0])],
+  ['Flute', mk(4, 7, [31,0,0,8,0,4,0,11,0,0], [17,13,0,9,6,36,0,1,0,0], [18,0,0,8,0,46,0,1,0,0], [15,5,0,8,1,1,0,1,0,0])],
+  ['Pluck', mk(2, 3, [31,15,5,9,5,32,1,2,0,0], [31,17,3,9,6,34,1,5,0,0], [31,14,4,9,4,26,1,1,0,0], [31,12,10,9,4,0,1,1,0,0])],
+  ['Mandolin', mk(4, 3, [31,16,16,9,15,30,0,3,0,1], [31,16,16,9,15,4,0,1,0,1], [31,16,16,9,15,36,0,5,0,1], [31,16,16,9,15,9,0,2,0,1])],
+  ['Sine', mk(7, 0, [31,0,0,8,0,2,0,1,0,0], [31,0,0,8,0,127,0,1,0,0], [31,0,0,8,0,127,0,1,0,0], [31,0,0,8,0,127,0,1,0,0])],
+  ['Trumpet', mk(2, 5, [18,8,0,9,1,36,0,1,0,0], [16,8,0,9,2,36,0,1,0,0], [15,9,0,9,2,24,0,1,0,0], [18,7,0,9,1,1,0,1,0,0])],
+  ['Vibraphone', mk(4, 0, [31,12,0,6,15,48,0,4,0,0], [31,6,5,6,2,3,1,1,0,0], [31,20,0,8,15,38,1,6,0,0], [31,11,8,7,4,18,1,4,0,0])],
+  ['Glocken', mk(4, 0, [31,14,4,6,5,44,0,5,0,0], [31,8,6,5,2,3,1,1,0,0], [31,18,0,6,15,34,0,10,0,0], [31,10,8,6,3,14,1,3,0,0])],
+  ['Koto', mk(4, 3, [31,13,4,7,4,27,1,3,0,0], [31,8,6,7,3,2,1,1,0,0], [31,18,0,7,9,26,1,7,0,0], [31,12,8,7,4,16,1,2,0,0])],
+  ['Steel Drum', mk(4, 2, [31,10,4,8,3,36,1,1,0,0], [31,10,8,7,3,4,1,1,0,0], [31,12,5,8,4,34,1,3,0,0], [22,11,9,7,2,9,1,2,1,0])],
+  ['Music Box', mk(4, 0, [31,10,0,5,15,50,0,2,0,0], [31,9,6,5,3,2,1,1,0,0], [31,20,0,6,15,30,1,9,0,0], [31,17,0,6,15,14,1,6,0,0])],
+  ['Guitar', mk(2, 4, [31,15,3,8,5,37,1,2,0,0], [31,14,4,8,4,38,1,3,0,0], [31,10,4,8,3,31,1,1,0,0], [31,8,6,8,2,1,1,1,0,0])],
+  ['Harmonica', mk(4, 5, [20,4,0,9,1,28,0,2,2,0], [18,5,0,9,1,7,0,1,1,0], [20,4,0,9,1,24,0,1,-1,0], [18,5,0,9,1,10,0,2,-1,0])],
+  ['Oboe', mk(4, 3, [22,5,0,9,1,30,0,1,0,0], [18,5,0,9,1,7,0,4,0,0], [22,5,0,9,1,36,0,1,0,0], [18,5,0,9,1,7,0,1,0,0])],
+  ['Pipe Organ', mk(5, 4, [20,0,0,7,0,42,0,1,0,0], [17,0,0,7,0,6,0,1,1,0], [17,0,0,7,0,14,0,2,-1,0], [18,0,0,7,0,17,0,4,0,0])],
+  ['Timpani', mk(4, 7, [31,0,0,9,0,2,0,9,0,0], [31,18,0,9,15,12,0,1,0,0], [31,8,3,6,3,43,0,0,0,0], [31,9,6,6,2,1,0,1,0,0])],
+  ['UFO', mk(4, 0, [31,0,0,9,0,50,0,4,0,0], [31,14,14,9,15,4,0,4,0,3], [31,0,0,9,0,50,0,5,0,0], [31,14,14,9,15,5,0,5,0,7])],
+  ['Laser', mk(4, 2, [31,13,8,9,8,2,0,1,0,0], [31,9,10,10,2,6,0,1,0,0], [31,12,8,9,8,6,0,2,1,0], [31,9,10,10,2,8,0,2,0,0])],
+  ['Mushi', mk(4, 0, [31,0,0,9,0,127,0,1,0,0], [31,20,20,9,15,4,0,8,1,3], [31,0,0,9,0,127,0,1,0,0], [31,19,19,9,15,7,0,8,-1,3])],
+  ['Train', mk(4, 7, [31,0,0,9,0,0,0,15,0,0], [31,13,13,9,15,10,0,2,0,1], [31,15,15,9,15,32,0,3,0,1], [31,15,15,9,15,3,0,2,0,1])],
+  ['Rain Drop', mk(4, 0, [31,0,0,10,0,127,0,1,0,0], [31,16,0,8,15,3,0,1,0,0], [31,0,0,10,0,127,0,1,0,0], [17,16,0,8,15,6,0,4,0,0])]];
+const bank = {};
+BANK.forEach(([name, tone], n) => { bank[n] = { name, tone, slots: [0, 0, 0, 0] }; });
+for (let i = 0; i < 64; i++) bank[64 + i] = { name: 'U' + String(i + 1).padStart(2, '0'), tone: E, slots: [0, 0, 0, 0], fresh: true };
+function writeTone(s, t, tone, slots) {
+  TONE_IDS.forEach((b, i) => { s[t + b] = tone[i]; });
+  for (const b of SIMPLE) s[t + b] = 0;
+  if (t === 3000) SLOTS.forEach((b, i) => { s[t + b] = slots[i]; });
+}
+const loadVoice = (s, t, n) => { s[t + 50] = n; writeTone(s, t, bank[n].tone, bank[n].slots); };
+const DEFAULTS = {};
+for (const id in GLOBAL) DEFAULTS[id] = GLOBAL[id].init;
+for (const t of [1000, 2000, 3000]) { for (const b in TRACK) if (+b < 900 || t === 3000) DEFAULTS[t + +b] = TRACK[b].init; loadVoice(DEFAULTS, t, 0); }
+const state = { ...DEFAULTS };
+let selected = 1000;  // 詳細で見ているトラック。画面だけが持つ
+
+// 実効値(DESIGN §4.2)。原本は core。ベロシティとエコーの分は入れない。volume が偽なら Volume も入れない(登録と文字のコピー)。
+const CARRIERS = [[3], [3], [3], [3], [1, 3], [1, 2, 3], [1, 2, 3], [0, 1, 2, 3]];
+const carrier = (t, o) => CARRIERS[state[t + 100]].includes(o);
+function pull(v, k, n, right, left) {
+  if (!v || !k || (k > 0 && v <= right) || (k < 0 && v >= left)) return v;
+  const x = ((k > 0 ? right : left) - v) * Math.abs(k) / n;
+  return v + Math.sign(x) * Math.floor(Math.abs(x) + .5);
+}
+function effective(t, o, k, volume = true) {
+  const v = state[t + 200 + 20 * o + k], own = carrier(t, o), tl = x => Math.min(127, Math.max(0, x));
+  if (k === 5) return own ? tl(v + (volume ? 127 - state[t + 1] : 0)) : tl(v - state[t + 2]);
+  if (!own) return v;
+  return k === 0 ? pull(v, state[t + 3], 31, 6, 31) : k === 1 || k === 2 ? pull(v, state[t + 4], 31, 4, 24) : k === 3 ? pull(v, state[t + 5], 15, 4, 15) : v;
+}
+const effectiveTone = t => TONE_IDS.map(b => b < 200 ? state[t + b] : effective(t, Math.floor((b - 200) / 20), (b - 200) % 20, false));
+const slotsOf = t => t === 3000 ? SLOTS.map(b => state[t + b]) : [0, 0, 0, 0];
+// 登録。実効値(と Slot Detune)を置き、続けてその番号を呼ぶ。
+const storeVoice = (t, n) => { bank[n] = { name: bank[n].name, tone: effectiveTone(t), slots: slotsOf(t) }; loadVoice(state, t, n); };
+
+// ---- 部品の一覧。トラックの部品を 3 列ぶんに広げる(gen_layout.py も同じ広げ方をする)。
+// id = 3 桁または 1000 番台のパラメータ番号、t = そのトラックの 1000、2000、3000。
+const parts = [];
+for (const i of L.items) parts.push({ ...i, id: i.param });
+for (const k of L.tracks) for (const i of L.trackItems) if (!i.tracks || i.tracks.includes(k.number)) parts.push({ ...i, x: i.x + k.x, valueX: i.valueX + k.x, ledX: i.ledX + k.x, t: k.param, n: k.number, id: k.param + i.param, dim: [...(k.dim || []), ...(i.dim || [])] });
+for (const k of L.tracks) for (const i of L.detailItems || []) if (!i.tracks || i.tracks.includes(k.number)) parts.push({ ...i, t: k.param, n: k.number, id: k.param + i.param, detail: true });
+const T3 = L.tracks.map(k => k.param);
+
+// ---- 値。state は実際の値(ms、セント、段)で持つ。
+const def = id => id < 1000 ? GLOBAL[id] : TRACK[id % 1000];
+const norm = id => def(id).from(state[id]);
+const roundAway = v => Math.sign(v) * Math.floor(Math.abs(v) + .5);
+const clampPlain = (id, v) => { const d = def(id); v = Math.min(d.max, Math.max(d.min, v)); return d.steps ? roundAway(v) + 0 : v; };
+const setNorm = (id, n) => { state[id] = clampPlain(id, def(id).to(Math.min(1, Math.max(0, n)))); };
+// 表示。minus はマイナスの字。入力欄に最初に入れる文字では、± を付けず、マイナスを半角にする。
+function numberText(id, forEntry = false) {
+  const d = def(id), v = state[id], s = v.toFixed(d.digits).replace(/^-(0(\.0+)?)$/, '$1');
+  if (id === 120) return forEntry ? s : '\u00b1' + s;
+  return (d.sign && v > 0 && !/^0(\.0+)?$/.test(s) ? '+' : '') + (forEntry ? s : s.replace('-', '\u2212'));
+}
+const valueText = id => numberText(id) + (def(id).unit ? ' ' + def(id).unit : '');
+const speedText = () => state[110] ? SYNC[state[112]] : valueText(111);
+
+// 数値入力の文字の読み方。読めなければ null。前作の決まりに、単位と符号の扱いを足した(原本は core/src/params.cpp)。
+const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)$/;
+function parseText(id, raw) {
+  const d = def(id), unit = (d.unit || '').toLowerCase();
+  // 全角の英数字と記号(U+FF01〜FF5E)を半角に、マイナスに見える文字を - に揃え、空白(半角、タブ、全角)を捨てる。
+  let s = raw.replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/[\u2212\u30fc\u2010\u2013\u2014]/g, '-').replace(/[ \t\u3000]/g, '').toLowerCase();
+  if (unit && s.endsWith(unit)) s = s.slice(0, -unit.length);
+  if (id === 120 && s.startsWith('\u00b1')) s = s.slice(1);  // 表示どおりの ±2 も読む
+  if (!NUMBER.test(s)) return null;
+  let v = parseFloat(s);
+  if (d.read) { v = d.read(v, /^[+-]/.test(s)); if (v === null) return null; }
+  return clampPlain(id, v);
+}
+
+// ---- 薄く描く条件と、出す条件。
+const holds = (q, p) => q.tracksOff !== undefined ? T3.every(t => !state[t + q.tracksOff]) : state[q.global !== undefined ? q.global : (p.t || 0) + q.param] === q.is;
+const dimmed = p => (p.dim || []).some(q => holds(q, p));
+const visible = p => (!p.detail || p.t === selected) && (p.show || []).every(q => holds(q, p));
+
+// ---- 音色。一覧(bank)の値を、トラックの値へ写す。
+const no = n => String(n + 1).padStart(3, '0');
+const edited = t => !!bank[state[t + 50]] && TONE_IDS.some((b, i) => state[t + b] !== bank[state[t + 50]].tone[i]);
+const voiceText = t => `${no(state[t + 50])} ${bank[state[t + 50]] ? bank[state[t + 50]].name : '---'}${edited(t) ? ' *' : ''}`;
+const back = {};  // 「戻す」で戻る先。トラックごとに 1 組。画面の一覧で選んだ時だけ覚える。保存しない
+function chooseVoice(t, n) {
+  back[t] = { text: voiceText(t), values: [50, ...BACK_IDS(t)].map(b => [t + b, state[t + b]]) };
+  loadVoice(state, t, n);
+}
+function goBack(t) { for (const [id, v] of back[t].values) state[id] = v; delete back[t]; }
+
+// ---- 描画はここにある命令だけを使う。VSTGUI の CDrawContext にそのまま写せるもの。
+const canvas = document.getElementById('view'), c = canvas.getContext('2d');
+const entry = document.getElementById('entry');
+let texts = [], menuTexts = [];
+let editing = null;  // 入力欄が開いている部品
+let hintText = '';   // 案内の行に一時的に出す文。空なら操作の案内
+const rect = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+const line = (x1, y1, x2, y2, col, t) => { c.strokeStyle = col; c.lineWidth = t; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+const text = (s, x, y, size, col, align = 'left', bold = false, mono = false) => {
+  c.font = `${bold ? 'bold ' : ''}${size}px ${mono ? L.monoFont + ', monospace' : L.font + ', sans-serif'}`;
+  c.fillStyle = col; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(s, x, y);
+  const w = c.measureText(s).width, l = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  texts.push({ s, size, x: l, y: y - size * .76, w, h: size * .8 });
+  return w;
+};
+const chevron = (x, y, col) => { line(x - 4, y - 2, x, y + 2, col, 2); line(x + 4, y - 2, x, y + 2, col, 2); };
+const led = (x, y, w, h, on, dim = false) => { rect(x, y, w, h, dim ? C.bodyShade : C.slot); rect(x + 1, y + 1, w - 2, h - 2, dim ? C.knobOff : on ? C.ledOn : C.ledOff); };
+const inkOf = dim => dim ? C.dimText : C.print;
+
+function drawBody() {
+  rect(0, 0, L.width, L.height, C.body);
+  rect(0, L.lowerY, L.width, L.height - L.lowerY, C.lower);
+  rect(0, L.lowerY - 1, L.width, 1, C.bodyShade); rect(0, L.lowerY, L.width, 1, C.bodyLight);
+  rect(0, 0, L.width, 2, C.bodyLight); rect(0, L.height - 2, L.width, 2, C.bodyShade);
+}
+// 押しボタンの面。押し込むと 1 ピクセル下がり、縁の明暗が入れ替わる。戻り値は下がった量。
+function buttonFace(i, on, dim) {
+  const { x, y, w, h } = i, d = on ? 1 : 0;
+  rect(x, y, w, h, dim ? C.bodyShade : C.groove);
+  rect(x + 2, y + 2, w - 4, h - 4, dim ? C.panel : on ? C.buttonShade : C.buttonLight);
+  rect(x + 3, y + 3 + d, w - 5 - d, h - 5 - d, dim ? C.knobOffEdge : on ? C.button : C.buttonShade);
+  rect(x + 3, y + 3 + d, w - 6, h - 7, dim ? C.knobOff : C.button);
+  return d;
+}
+function grip(x, y, w, h, dim, across) {
+  rect(x, y, w, h, dim ? C.bodyShade : C.knobEdge); rect(x + 2, y + 2, w - 4, h - 4, dim ? C.knobOff : C.knob);
+  const mark = dim ? C.faded : C.pointer;
+  if (across) rect(x + 2, y + h / 2 - 1, w - 4, 2, mark); else rect(x + w / 2 - 1, y + 2, 2, h - 4, mark);
+}
+const DRAW = {
+  title(i) {
+    const w = text(i.solid, i.x, i.y, i.size, C.print, 'left', true), w2 = text(i.striped, i.x + w, i.y, i.size, C.print, 'left', true);
+    // 後半の文字は、本体の色の横線を重ねて縞にする。
+    for (let y = i.y - i.size + 3; y < i.y + 4; y += 3) rect(i.x + w, y, w2 + 1, 1, C.body);
+  },
+  louver(i) { for (let n = 0; n < i.lines; n++) { rect(i.x, i.y + n * i.pitch, i.w, 2, C.groove); rect(i.x, i.y + n * i.pitch + 2, i.w, 1, C.bodyLight); } },
+  panel(i) {
+    rect(i.x, i.y, i.w, i.h, C.panel);
+    rect(i.x, i.y, i.w, 1, C.bodyShade); rect(i.x, i.y, 1, i.h, C.bodyShade);
+    rect(i.x, i.y + i.h - 1, i.w, 1, C.bodyLight); rect(i.x + i.w - 1, i.y, 1, i.h, C.bodyLight);
+  },
+  rule(i) { rect(i.x, i.y, i.w, 1, C.bodyShade); rect(i.x, i.y + 1, i.w, 1, C.bodyLight); },
+  // 動かない文字。{track} はトラックの番号になる。
+  text(i, dim) { text(i.text.replace('{track}', i.n), i.x, i.y, i.size, C[dim ? i.dimColor || 'dimText' : i.color], i.align, !!i.bold); },
+  // 高速切り替えの今の速さ(全体の設定の写し)。
+  speed(i, dim) { text(speedText(), i.x, i.y, i.size, inkOf(dim), 'right', true); },
+  lamp(i) { led(i.x, i.y, i.w, i.h, lampOn(i)); },
+  hfader(i, dim) {
+    const y = i.y + i.h / 2, a = i.x + 7, l = i.w - 14, tick = dim ? C.faded : C.print;
+    for (let n = 0; n < i.ticks; n++) rect(a + l * n / (i.ticks - 1) - .5, y + 7, 1, 4, tick);
+    rect(a - 4, y - 2, l + 8, 4, dim ? C.knobOffEdge : C.slot); rect(a - 4, y + 2, l + 8, 1, C.bodyLight);
+    grip(a + l * norm(i.id) - 7, y - 10, 14, 20, dim, false);
+    // 入力欄が開いている部品では値を描かない(欄が同じ場所に出る)。
+    if (editing !== i) text(valueText(i.id), i.valueX, i.valueY, 13, inkOf(dim), 'right', true);
+  },
+  vfader(i, dim) {
+    const x = i.x + i.w / 2, a = i.y + 8, l = i.h - 16, tick = dim ? C.faded : C.print, d = def(i.id);
+    for (let n = 0; n <= 10; n++) rect(x + 14, a + l * n / 10 - .5, n % 5 ? 3 : 6, 1, tick);
+    rect(x - 2, a - 4, 4, l + 8, dim ? C.knobOffEdge : C.slot); rect(x + 2, a - 4, 1, l + 8, C.bodyLight);
+    grip(x - 12, a + l * (1 - norm(i.id)) - 7, 24, 14, dim, true);
+    text(i.label, x, i.y + i.h + 14, 11, inkOf(dim), 'center');
+    if (editing !== i) text(numberText(i.id), x, i.y + i.h + 28, 12, inkOf(dim), 'center', true);
+    if (d.unit) text(d.unit, x, i.y + i.h + 41, 11, inkOf(dim), 'center');
+  },
+  // 2 択と 3 択のスライドスイッチ。暗い溝の中の白い札が、選んだ側へ動く。
+  slide(i, dim) {
+    let x = i.x;
+    rect(i.x, i.y, i.w, i.h, dim ? C.knobOffEdge : C.slot);
+    i.labels.forEach((s, n) => {
+      const on = state[i.id] === n, w = i.cuts[n];
+      if (on) { rect(x + 2, i.y + 2, w - 4, i.h - 4, dim ? C.panel : C.bodyLight); if (!dim) rect(x + 2, i.y + i.h - 3, w - 4, 1, C.bodyShade); }
+      text(s, x + w / 2, i.y + 16, 12, dim ? (on ? C.dimText : C.groove) : on ? C.print : C.knobOff, 'center', on);
+      x += w;
+    });
+  },
+  menu(i, dim) { dropdown(i, SYNC[state[i.id]], 12, dim); },
+  voice(i, dim) { dropdown(i, voiceText(i.t), i.size, dim); },
+  // 明かりと名前が入った押しボタン。
+  toggle(i, dim) {
+    const on = state[i.id] === 1, d = buttonFace(i, on, dim);
+    led(i.x + i.w / 2 - 9, i.y + 5 + d, 18, 6, on, dim); text(i.label, i.x + i.w / 2, i.y + 21 + d, 11, dim ? C.dimText : C.buttonText, 'center', true);
+  },
+  push(i, dim) { const on = state[i.id] === 1; buttonFace(i, on, dim); led(i.ledX, i.ledY, 14, 8, on, dim); },
+  button(i, dim) { buttonFace(i, false, dim); text(i.label, i.x + i.w / 2, i.y + i.h / 2 + 4, 11, dim ? C.dimText : C.buttonText, 'center', true); },
+  screen(i) { rect(i.x, i.y, i.w, i.h, C.groove); rect(i.x + 3, i.y + 3, i.w - 6, i.h - 6, C.screen); },
+  hint(i) { text(hintText || i.text, i.x, i.y, i.size, C.print, 'center'); },
+};
+function dropdown(i, s, size, dim) {
+  const ink = dim ? C.dimText : C.slotText;
+  rect(i.x, i.y, i.w, i.h, dim ? C.knobOff : C.slot); text(s, i.x + 6, i.y + i.h / 2 + 4, size, ink, 'left', true); chevron(i.x + i.w - 9, i.y + i.h / 2, ink);
+}
+
+// ---- 一覧。cells のあるものが音色の一覧(自作の部品)、無いものは OS の一覧(COptionMenu)の代わり。
+const V = L.voiceList;
+let menu = null;
+function openItems(p, items, sel, pick) {
+  const w = Math.max(p.w, 80), h = V.rowH * items.length, below = p.y + p.h + 2;
+  menu = { x: Math.min(p.x, L.width - w - 4), y: below + h < L.height ? below : Math.max(2, p.y - h - 2), w, h, items, sel, hover: sel, pick };
+}
+// store が真なら登録先の一覧(自作の 64 個だけ)。
+function openVoices(p, t, store) {
+  const cells = [], heads = [];
+  let x = V.pad;
+  const block = (ids, cw, head) => {
+    heads.push([head, x]);
+    ids.forEach((n, i) => cells.push({ n, x: x + Math.floor(i / V.rows) * cw, y: V.headH + i % V.rows * V.rowH, w: cw - 4, h: V.rowH }));
+    x += Math.ceil(ids.length / V.rows) * cw + V.pad;
+  };
+  if (!store) block(Object.keys(bank).map(Number).filter(n => n < 64), V.presetW, V.presetHead);
+  block([...Array(64).keys()].map(i => 64 + i), V.userW, store ? V.storeHead : V.userHead);
+  const w = x, footY = V.headH + V.rows * V.rowH, hasBack = !store && !!back[t], h = footY + V.footH + (hasBack ? V.backH : 0);
+  if (!store && V.storeW) cells.push({ act: 'store', x: w - V.pad - V.storeW, y: footY + 2, w: V.storeW, h: V.footH - 5 });
+  if (hasBack) cells.push({ act: 'back', x: V.pad, y: footY + V.footH + 1, w: w - V.pad * 2, h: V.backH - 4 });
+  const below = p.y + p.h + 2;
+  menu = {
+    x: Math.max(8, Math.min(p.x, L.width - w - 8)), y: below + h < L.height - 8 ? below : Math.max(8, p.y - h - 2), w, h, footY, cells, heads, t, current: state[t + 50],
+    hover: cells.findIndex(k => k.n === state[t + 50]),
+    pick(k) {
+      if (cells[k].act === 'store') openVoices(p, t, true);
+      else if (cells[k].act === 'back') { hintText = 'Back to ' + back[t].text; goBack(t); }
+      else if (store) { storeVoice(t, cells[k].n); hintText = `Stored TRACK ${t / 1000} to ${no(cells[k].n)}`; }
+      else chooseVoice(t, cells[k].n);
+    },
+  };
+}
+const inside = (b, q) => q.x >= b.x && q.x < b.x + b.w && q.y >= b.y && q.y < b.y + b.h;
+const menuAt = q => !inside(menu, q) ? -1 : menu.cells ? menu.cells.findIndex(k => inside(k, { x: q.x - menu.x, y: q.y - menu.y })) : Math.floor((q.y - menu.y) / V.rowH);
+function drawMenu() {
+  const m = menu;
+  rect(m.x - 1, m.y - 1, m.w + 2, m.h + 2, C.print); rect(m.x, m.y, m.w, m.h, C.bodyLight);
+  if (!m.cells) {
+    m.items.forEach((s, n) => { const y = m.y + n * V.rowH, hi = n === m.hover; if (hi) rect(m.x, y, m.w, V.rowH, C.print); text(s, m.x + 9, y + 14, 12, hi ? C.bodyLight : C.print, 'left', n === m.sel); });
+    return;
+  }
+  for (const [s, x] of m.heads) { text(s, m.x + x + 5, m.y + 16, 11, C.print, 'left', true); if (x > V.pad) rect(m.x + x - 7, m.y + 6, 1, m.footY - 12, C.bodyShade); }
+  rect(m.x + V.pad, m.y + m.footY + 1, m.w - V.pad * 2, 1, C.bodyShade);
+  rect(m.x + V.pad + 5, m.y + m.footY + 9, 8, 8, C.ledOn); text('stored', m.x + V.pad + 18, m.y + m.footY + 17, 11, C.print); text(V.legend, m.x + V.pad + 72, m.y + m.footY + 17, 11, C.print);
+  m.cells.forEach((k, i) => {
+    const hi = i === m.hover, x = m.x + k.x, y = m.y + k.y;
+    if (k.act === 'store') { buttonFace({ x, y, w: k.w, h: k.h }, hi, false); text('Store to\u2026', x + k.w / 2, y + 14, 11, C.buttonText, 'center', true); return; }
+    if (k.act === 'back') { rect(x, y - 3, k.w, 1, C.bodyShade); if (hi) rect(x, y, k.w, k.h, C.print); text('Back: ' + back[m.t].text, x + 5, y + 14, 12, hi ? C.bodyLight : C.print, 'left', true); return; }
+    const v = bank[k.n], ink = hi ? C.bodyLight : v.fresh ? C.dimText : C.print;
+    if (hi || k.n === m.current) rect(x, y, k.w, k.h, hi ? C.print : C.buttonLight);
+    text(no(k.n), x + 5, y + 14, 12, ink); text(v.name, x + 32, y + 14, 12, ink, 'left', !v.fresh);
+    if (k.n >= 64 && !v.fresh) rect(x + k.w - 13, y + 6, 8, 8, hi ? C.bodyLight : C.ledOn);
+  });
+}
+// 矢印の鍵で、その向きの一番近い行へ動く。
+function moveHover(dx, dy) {
+  const at = menu.cells[menu.hover] || menu.cells[0], mx = k => dx ? k.x : k.x + k.w / 2;
+  let best = -1, least = Infinity;
+  menu.cells.forEach((k, i) => {
+    const along = dx ? (k.x - at.x) * dx : (k.y - at.y) * dy, off = dx ? Math.abs(k.y - at.y) : k.n === undefined || at.n === undefined ? Math.abs(mx(k) - mx(at)) / 1000 : Math.abs(k.x - at.x);
+    if (along > 0 && along + off * 50 < least) { least = along + off * 50; best = i; }
+  });
+  if (best >= 0) menu.hover = best;
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = L.width * dpr; canvas.height = L.height * dpr;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  texts = [];
+  drawBody();
+  for (const p of parts) if (visible(p)) DRAW[p.type](p, dimmed(p));
+  if (editing) placeEntry();
+  const n = texts.length;
+  if (menu) drawMenu();
+  menuTexts = texts.splice(n);
+}
+
+// ---- 操作
+const FADERS = ['hfader', 'vfader', 'cell'], PRESS = ['slide', 'menu', 'voice', 'toggle', 'push', 'button', 'tab', 'cellMenu', 'screenButton'];
+const pos = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.x) * L.width / r.width, y: (e.clientY - r.y) * L.height / r.height }; };
+const hit = q => parts.find(p => (FADERS.includes(p.type) || PRESS.includes(p.type)) && visible(p) && inside(p, q));
+const turns = p => !!p && FADERS.includes(p.type);
+// 右クリックを受ける範囲: 部品の絵と、名前・値の表示まで。gen_layout.py の view_area と同じにする。
+const area = i => i.type === 'cell' ? i : i.type === 'vfader' ? { x: i.x, y: i.y, w: i.w, h: i.h + 45 } : { x: i.x, y: i.y, w: i.valueX - i.x, h: i.h };
+// 数値の入力欄が出る場所。値の表示にちょうど重なる。
+const entryRect = i => i.type === 'cell' ? { x: i.x, y: i.y + 3, w: i.w, h: L.entry.h }
+  : i.type === 'vfader' ? { x: i.x, y: i.y + i.h + 15, w: i.w, h: L.entry.h } : { x: i.valueX - i.valueW, y: i.valueY - 13, w: i.valueW, h: L.entry.h };
+const hitArea = q => parts.find(p => turns(p) && visible(p) && inside(area(p), q));
+let drag = null;
+let skipMenu = false;  // 一覧を閉じた右クリックと、掴んでいる間に押した右ボタンでは、欄を開かない
+// 音色の一覧を閉じた押しがダブルクリックの 1 回めなら、2 回めを下の部品に渡さない。
+let listPress = null, isSwallowed = false;
+const isRepeat = e => !!listPress && !menu && e.timeStamp - listPress.at < 500 && Math.hypot(e.clientX - listPress.x, e.clientY - listPress.y) < 4;
+// 掴んで動かす長さ。フェーダーは溝の長さ、数の欄は 200 ピクセル(段数が多い欄は 1 ピクセル 1 段まで)。
+const travel = p => p.type === 'hfader' ? p.w - 14 : p.type === 'vfader' ? p.h - 16 : Math.max(200, def(p.id).steps);
+canvas.addEventListener('pointerdown', e => {
+  if (drag) return;  // 掴んでいる間のほかのボタンは無視する(左を離すまでドラッグが続く)
+  isSwallowed = isRepeat(e);
+  if (isSwallowed) return;
+  listPress = null;
+  closeEntry(true);  // 欄が開いていれば、どのボタンでもまず確定する。その後は今までどおりの扱い
+  const q = pos(e);
+  skipMenu = !!menu;
+  if (menu && menu.cells) listPress = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+  if (menu) { const n = menuAt(q), m = menu; if (m.cells && n < 0 && inside(m, q)) return; menu = null; hintText = ''; if (n >= 0) m.pick(n); draw(); return; }
+  const p = hit(q);
+  if (e.button !== 0 || !p) return;
+  if (turns(p)) { drag = { p, x: q.x, y: q.y, v: norm(p.id) }; canvas.setPointerCapture(e.pointerId); return; }
+  hintText = '';
+  if (p.type === 'slide') { let r = q.x - p.x, n = 0; while (n < p.cuts.length - 1 && r >= p.cuts[n]) r -= p.cuts[n++]; state[p.id] = n; }
+  else if (p.type === 'toggle' || p.type === 'push') state[p.id] = 1 - state[p.id];
+  else if (p.type === 'menu') openItems(p, SYNC, state[p.id], n => { state[p.id] = n; });
+  else if (p.type === 'voice') openVoices(p, p.t, false);
+  else press(p);
+  draw();
+});
+canvas.addEventListener('pointermove', e => {
+  const q = pos(e);
+  if (menu) { menu.hover = menuAt(q); draw(); return; }
+  // ブラウザーは、2 つ目からのボタンの押し離しを pointermove で伝える。左が離れていたら、そこで終わる。
+  if (drag && e.buttons & 2) skipMenu = true;
+  if (drag && !(e.buttons & 1)) drag = null;
+  if (drag) {
+    const p = drag.p, moved = p.type === 'hfader' ? q.x - drag.x : drag.y - q.y;
+    drag.v = Math.min(1, Math.max(0, drag.v + moved / travel(p) / (e.shiftKey ? 10 : 1)));
+    drag.x = q.x; drag.y = q.y; setNorm(p.id, drag.v); draw(); return;
+  }
+  const p = hit(q);
+  canvas.style.cursor = !p ? 'default' : p.type === 'hfader' ? 'ew-resize' : turns(p) ? 'ns-resize' : 'pointer';
+});
+for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { drag = null; });
+canvas.addEventListener('dblclick', e => { if (isSwallowed) return; const p = hit(pos(e)); if (!menu && turns(p)) { state[p.id] = DEFAULTS[p.id]; draw(); } });
+canvas.addEventListener('wheel', e => {
+  const p = hit(pos(e));
+  if (menu || !turns(p)) return;
+  e.preventDefault();
+  if (editing) return;  // 欄が開いている間は、欄の裏で値を変えない
+  if (drag) return;     // 掴んでいる間のホイールは無視する
+  const d = def(p.id);
+  setNorm(p.id, norm(p.id) - Math.sign(e.deltaY || e.deltaX) * (d.steps ? 1 / d.steps : e.shiftKey ? .002 : .02)); draw();
+}, { passive: false });
+document.addEventListener('pointerdown', e => { if (menu && e.target !== canvas) { menu = null; draw(); } }, true);
+document.addEventListener('keydown', e => {
+  if (!menu) return;
+  const go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (e.key === 'Escape') menu = null;
+  else if (menu.cells && go) moveHover(...go);
+  else if (menu.cells && e.key === 'Enter') { const m = menu; menu = null; if (m.hover >= 0) m.pick(m.hover); }
+  else return;
+  e.preventDefault(); draw();
+});
+
+// ---- 右クリックの数値入力。前作と同じ動き。開くのはフェーダーと数の欄だけ。
+function placeEntry() {
+  const r = entryRect(editing), k = canvas.getBoundingClientRect().width / L.width;
+  Object.assign(entry.style, {
+    left: r.x * k + 'px', top: r.y * k + 'px', width: r.w * k + 'px', height: r.h * k + 'px',
+    font: `bold ${L.entry.size * k}px ${L.font}, sans-serif`, background: C.slot, color: C.slotText, caretColor: C.slotText,
+  });
+}
+function openEntry(p) {
+  closeEntry(true);
+  editing = p;
+  entry.value = entry.dataset.initial = numberText(p.id, true);
+  entry.style.display = 'block';
+  draw();
+  entry.focus(); entry.select();
+}
+// commit が真なら確定、偽なら取り消し。文字が開いた時のままなら何もしない。読めなければ値を変えない。
+function closeEntry(commit) {
+  if (!editing) return;
+  const p = editing, s = entry.value;
+  editing = null;
+  entry.blur();  // キー入力の行き先を欄から外す(プラグインなら DAW へ戻す)
+  entry.style.display = 'none';
+  // 開いている間に値が外から変わっていても、文字が開いた時のままなら何もしない(こちらが優先)。
+  if (commit && s !== entry.dataset.initial) {
+    const v = parseText(p.id, s);
+    if (v !== null) state[p.id] = v;
+  }
+  draw();
+}
+canvas.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (drag) return;  // 掴んでいる間の右クリックでは開かない
+  closeEntry(true);  // 部品の無い所の右クリックでも、開いていた欄は確定する
+  if (skipMenu) { skipMenu = false; return; }
+  const p = hitArea(pos(e));
+  if (p) openEntry(p);  // スイッチと一覧の上では開かない(プラグインでは DAW のメニュー)
+});
+entry.addEventListener('keydown', e => {
+  e.stopPropagation();  // 入力中のキーを外(プラグインなら DAW)へ渡さない
+  if (e.isComposing) return;  // 日本語入力の変換中の Enter と Esc は、変換の確定と取り消しに使われる
+  if (e.key === 'Enter') { e.preventDefault(); closeEntry(true); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeEntry(false); }
+  else if (e.key === 'Tab') { e.preventDefault(); tabKey(e.shiftKey); }
+});
+for (const t of ['keyup', 'keypress']) entry.addEventListener(t, e => e.stopPropagation());
+entry.addEventListener('blur', () => closeEntry(true));  // 欄の外をクリック、ほかの窓へ移る
+window.addEventListener('resize', draw);
+
+// ---- FM だけのもの
+const lamps = { track: [false, false, false], stray: false };  // 中核から届く明かり
+const lampOn = i => i.lamp === 'track' ? lamps.track[i.n - 1] : i.lamp === 'slot' ? SLOTS.some(b => state[i.t + b] !== 0) : lamps.stray;
+let clip = null;  // クリップボードの代わり。プラグインでは文字で出し入れする
+const EG = ['Off', '0', '1', '2', '3', '4', '5', '6', '7'];
+const arrow = (x, y) => { line(x, y - 3, x + 3, y, C.sound, 1.5); line(x, y + 3, x + 3, y, C.sound, 1.5); };
+Object.assign(DRAW, {
+  // トラックの札。押すと、詳細がそのトラックになる。
+  tab(i, dim) {
+    const on = selected === i.t;
+    rect(i.x, i.y, i.w, i.h, on ? C.slot : C.bodyShade);
+    if (!on) { rect(i.x + 1, i.y + 1, i.w - 2, i.h - 2, C.bodyLight); rect(i.x + 2, i.y + 2, i.w - 3, i.h - 3, C.body); }
+    led(i.x + 6, i.y + 7, 14, 10, lampOn({ lamp: 'track', n: i.n })); text(i.label.replace('{track}', i.n), i.x + 26, i.y + 17, 14, on ? C.bodyLight : inkOf(dim), 'left', true);
+  },
+  // 選んだ列の印。上の縁、一言、詳細へつながる札。
+  selection(i, dim) {
+    if (selected !== i.t) return;
+    const left = i.x;  // textX と jointX も、列の左端から
+    rect(left, i.y, i.w, i.h, C.slot); rect(left + i.jointX, i.jointY, i.jointW, i.jointH, C.groove); text(i.text, left + i.textX, i.textY, 11, inkOf(dim), 'right');
+  },
+  trackChip(i) { rect(i.x, i.y, i.w, i.h, C.screenBox); text('TRACK ' + i.n, i.x + i.w / 2, i.y + 17, 13, C.bodyLight, 'center', true); },
+  voiceName(i) { text(voiceText(i.t), i.x, i.y, i.size, C.screenText, 'left', true); },
+  screenButton(i) {
+    rect(i.x, i.y, i.w, i.h, C.screenHead); rect(i.x + 1, i.y + 1, i.w - 2, i.h - 2, C.screen);
+    text(i.label, i.x + i.w / 2, i.y + 16, 11, C.screenHead, 'center', true);
+  },
+  // 数の欄。soundW があれば、右に実効値(詳細の値と違う時だけ)の場所を空ける。
+  cell(i, dim) {
+    const b = i.id - i.t, v = state[i.id], e = i.soundW ? effective(i.t, Math.floor((b - 200) / 20), (b - 200) % 20) : v;
+    rect(i.x, i.y, i.w, i.h, C.screenCell);
+    if (editing !== i) {
+      const right = i.x + i.w - (i.soundW || 5);
+      text(numberText(i.id), right, i.y + 18, 15, dim ? C.screenFaded : C.screenText, 'right', false, true);
+      if (e !== v) { arrow(right + 3, i.y + 13); text(String(e), i.x + i.w - 4, i.y + 18, 11, C.sound, 'right', true, true); }
+    }
+    // 値の位置を示す細い棒。符号のある値は中央から。
+    const l = i.w - 8, n = norm(i.id), m = def(i.id).sign ? .5 : 0, a = Math.min(m, n), z = Math.max(m, n);
+    rect(i.x + 4, i.y + i.h - 5, l, 2, C.screenBox); if (z > a) rect(i.x + 4 + l * a, i.y + i.h - 5, l * (z - a), 2, dim ? C.screenFaded : C.screenHead);
+  },
+  cellMenu(i) {
+    rect(i.x, i.y, i.w, i.h, C.screenCell);
+    text(EG[state[i.id]], i.x + 7, i.y + 18, 13, state[i.id] ? C.screenText : C.screenSoft, 'left', false, true); chevron(i.x + i.w - 11, i.y + 13, C.screenSoft);
+  },
+  // 行の頭の札。その時の ALG でキャリアなら色が付く。
+  opTag(i) { const on = carrier(i.t, i.op - 1); rect(i.x, i.y, i.w, i.h, on ? C.accent : C.screenBox); text('OP' + i.op, i.x + i.w / 2, i.y + 15, 12, on ? C.accentText : C.screenText, 'center', true); },
+  // 凡例の見本。
+  soundSample(i) { text('7', i.x, i.y, 15, C.screenText, 'left', false, true); arrow(i.x + 11, i.y - 5); text('12', i.x + 17, i.y, 11, C.sound, 'left', true, true); },
+  swatch(i) { rect(i.x, i.y, i.w, i.h, C[i.color]); },
+  algorithm(i) {
+    const { at, links } = L.algorithms[state[i.id]], out = CARRIERS[state[i.id]], cols = Math.max(...at.map(a => a[0])) + 1, B = i.box;
+    const left = i.x + (i.w - (cols * i.pitch + 8)) / 2 + 4, X = n => left + at[n][0] * i.pitch, Y = n => i.y + 11 + at[n][1] * (i.h - 21 - B), mid = n => Y(n) + B / 2, bus = left + cols * i.pitch;
+    rect(i.x, i.y, i.w, i.h, C.screenWell);
+    for (const [a, b] of links) line(X(a) + B, mid(a), X(b), mid(b), C.screenSoft, 1.5);
+    for (const n of out) line(X(n) + B, mid(n), bus, mid(n), C.accent, 2);
+    const top = Math.min(...out.map(mid)), low = Math.max(...out.map(mid));
+    rect(bus, top - 1, 2, low - top + 2, C.accent); line(bus, (top + low) / 2, bus + 8, (top + low) / 2, C.accent, 2);
+    // OP1 の戻り(FB)。
+    const x = X(0), y = Y(0);
+    rect(x - 5, y - 6, 1, B / 2 + 6, C.screenSoft); rect(x - 5, y - 6, B + 9, 1, C.screenSoft); rect(x + B + 3, y - 6, 1, B / 2 + 6, C.screenSoft); rect(x - 5, mid(0), 5, 1, C.screenSoft); rect(x + B, mid(0), 4, 1, C.screenSoft);
+    for (let n = 0; n < 4; n++) { const on = out.includes(n); rect(X(n), Y(n), B, B, on ? C.accent : C.screenBox); text(String(n + 1), X(n) + B / 2, Y(n) + 12, 11, on ? C.accentText : C.screenText, 'center', true); }
+  },
+});
+function press(p) {
+  const t = p.t;
+  if (p.type === 'tab') selected = t;
+  else if (p.type === 'cellMenu') openItems(p, EG, state[p.id], n => { state[p.id] = n; });
+  else if (p.action === 'store') openVoices(p, t, true);
+  else if (p.action === 'copy') { clip = { tone: effectiveTone(t), slots: slotsOf(t) }; hintText = 'Copied the voice as text'; }
+  else if (clip) { writeTone(state, t, clip.tone, clip.slots); hintText = 'Pasted the voice'; }  // 番号は変えない
+  else hintText = 'Could not read a voice from the clipboard. Nothing was changed';
+}
+// 詳細の表だけ、Tab で確定して次の欄へ進む(Shift+Tab で前へ)。
+function tabKey(backward) {
+  if (editing.type !== 'cell') return;
+  const cells = parts.filter(p => p.type === 'cell' && visible(p)), at = cells.indexOf(editing);
+  openEntry(cells[(at + (backward ? cells.length - 1 : 1)) % cells.length]);
+}
+
+// 自動の確認と撮影のための口。set、poke、get は実際の値。
+window.RPF = {
+  layout: L, parts, texts: () => texts, menuTexts: () => menuTexts, menu: () => menu, visible, area, entryRect, parseText, def, bank, effective, load: (t, n) => { loadVoice(state, t, n); draw(); },
+  get: () => ({ ...state }), text: id => valueText(id), voiceText, editing: () => editing && editing.id, hint: () => hintText,
+  poke(id, v) { state[id] = def(id).to ? clampPlain(id, v) : v; draw(); },  // 欄を閉じずに外から値を変える(オートメーションの代わり)
+  set(v) { closeEntry(false); menu = null; hintText = ''; for (const t of T3) delete back[t]; Object.assign(state, DEFAULTS, v); draw(); },
+  select(t) { closeEntry(true); selected = t; draw(); },
+  lamps(v) { Object.assign(lamps, v); draw(); },
+};
+draw();
+</script>
+</body>
+</html>

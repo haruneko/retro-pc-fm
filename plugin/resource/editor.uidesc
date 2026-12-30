@@ -1,0 +1,2370 @@
+{
+  "vstgui-ui-description": {
+    "version": "1",
+    "control-tags": {
+      "param.100": "100",
+      "param.110": "110",
+      "param.111": "111",
+      "param.112": "112",
+      "param.113": "113",
+      "param.120": "120",
+      "param.171": "171",
+      "param.170": "170",
+      "param.150": "150",
+      "param.141": "141",
+      "param.1050": "1050",
+      "param.1001": "1001",
+      "param.1002": "1002",
+      "param.1003": "1003",
+      "param.1004": "1004",
+      "param.1005": "1005",
+      "param.1020": "1020",
+      "param.1021": "1021",
+      "param.1022": "1022",
+      "param.1023": "1023",
+      "param.1030": "1030",
+      "param.1031": "1031",
+      "param.1060": "1060",
+      "param.1061": "1061",
+      "param.1040": "1040",
+      "param.2050": "2050",
+      "param.2001": "2001",
+      "param.2002": "2002",
+      "param.2003": "2003",
+      "param.2004": "2004",
+      "param.2005": "2005",
+      "param.2020": "2020",
+      "param.2021": "2021",
+      "param.2022": "2022",
+      "param.2023": "2023",
+      "param.2030": "2030",
+      "param.2031": "2031",
+      "param.2060": "2060",
+      "param.2061": "2061",
+      "param.2040": "2040",
+      "param.3050": "3050",
+      "param.3001": "3001",
+      "param.3002": "3002",
+      "param.3003": "3003",
+      "param.3004": "3004",
+      "param.3005": "3005",
+      "param.3020": "3020",
+      "param.3021": "3021",
+      "param.3022": "3022",
+      "param.3023": "3023",
+      "param.3030": "3030",
+      "param.3031": "3031",
+      "param.3060": "3060",
+      "param.3061": "3061",
+      "param.3040": "3040",
+      "param.1100": "1100",
+      "param.1101": "1101",
+      "param.1200": "1200",
+      "param.1201": "1201",
+      "param.1202": "1202",
+      "param.1203": "1203",
+      "param.1204": "1204",
+      "param.1205": "1205",
+      "param.1206": "1206",
+      "param.1207": "1207",
+      "param.1208": "1208",
+      "param.1209": "1209",
+      "param.1220": "1220",
+      "param.1221": "1221",
+      "param.1222": "1222",
+      "param.1223": "1223",
+      "param.1224": "1224",
+      "param.1225": "1225",
+      "param.1226": "1226",
+      "param.1227": "1227",
+      "param.1228": "1228",
+      "param.1229": "1229",
+      "param.1240": "1240",
+      "param.1241": "1241",
+      "param.1242": "1242",
+      "param.1243": "1243",
+      "param.1244": "1244",
+      "param.1245": "1245",
+      "param.1246": "1246",
+      "param.1247": "1247",
+      "param.1248": "1248",
+      "param.1249": "1249",
+      "param.1260": "1260",
+      "param.1261": "1261",
+      "param.1262": "1262",
+      "param.1263": "1263",
+      "param.1264": "1264",
+      "param.1265": "1265",
+      "param.1266": "1266",
+      "param.1267": "1267",
+      "param.1268": "1268",
+      "param.1269": "1269",
+      "param.2100": "2100",
+      "param.2101": "2101",
+      "param.2200": "2200",
+      "param.2201": "2201",
+      "param.2202": "2202",
+      "param.2203": "2203",
+      "param.2204": "2204",
+      "param.2205": "2205",
+      "param.2206": "2206",
+      "param.2207": "2207",
+      "param.2208": "2208",
+      "param.2209": "2209",
+      "param.2220": "2220",
+      "param.2221": "2221",
+      "param.2222": "2222",
+      "param.2223": "2223",
+      "param.2224": "2224",
+      "param.2225": "2225",
+      "param.2226": "2226",
+      "param.2227": "2227",
+      "param.2228": "2228",
+      "param.2229": "2229",
+      "param.2240": "2240",
+      "param.2241": "2241",
+      "param.2242": "2242",
+      "param.2243": "2243",
+      "param.2244": "2244",
+      "param.2245": "2245",
+      "param.2246": "2246",
+      "param.2247": "2247",
+      "param.2248": "2248",
+      "param.2249": "2249",
+      "param.2260": "2260",
+      "param.2261": "2261",
+      "param.2262": "2262",
+      "param.2263": "2263",
+      "param.2264": "2264",
+      "param.2265": "2265",
+      "param.2266": "2266",
+      "param.2267": "2267",
+      "param.2268": "2268",
+      "param.2269": "2269",
+      "param.3100": "3100",
+      "param.3101": "3101",
+      "param.3200": "3200",
+      "param.3201": "3201",
+      "param.3202": "3202",
+      "param.3203": "3203",
+      "param.3204": "3204",
+      "param.3205": "3205",
+      "param.3206": "3206",
+      "param.3207": "3207",
+      "param.3208": "3208",
+      "param.3209": "3209",
+      "param.3900": "3900",
+      "param.3220": "3220",
+      "param.3221": "3221",
+      "param.3222": "3222",
+      "param.3223": "3223",
+      "param.3224": "3224",
+      "param.3225": "3225",
+      "param.3226": "3226",
+      "param.3227": "3227",
+      "param.3228": "3228",
+      "param.3229": "3229",
+      "param.3901": "3901",
+      "param.3240": "3240",
+      "param.3241": "3241",
+      "param.3242": "3242",
+      "param.3243": "3243",
+      "param.3244": "3244",
+      "param.3245": "3245",
+      "param.3246": "3246",
+      "param.3247": "3247",
+      "param.3248": "3248",
+      "param.3249": "3249",
+      "param.3902": "3902",
+      "param.3260": "3260",
+      "param.3261": "3261",
+      "param.3262": "3262",
+      "param.3263": "3263",
+      "param.3264": "3264",
+      "param.3265": "3265",
+      "param.3266": "3266",
+      "param.3267": "3267",
+      "param.3268": "3268",
+      "param.3269": "3269",
+      "param.3903": "3903"
+    },
+    "templates": {
+      "view": {
+        "attributes": {
+          "class": "CViewContainer",
+          "origin": "0, 0",
+          "size": "1072, 776",
+          "transparent": "true"
+        },
+        "children": {
+          "background": {
+            "attributes": {
+              "custom-view-name": "background",
+              "origin": "0, 0",
+              "size": "1072, 776"
+            }
+          },
+          "detail.0": {
+            "attributes": {
+              "custom-view-name": "detail",
+              "index": "0",
+              "origin": "0, 0",
+              "size": "1072, 776"
+            },
+            "children": {
+              "detailBackground.0": {
+                "attributes": {
+                  "custom-view-name": "detailBackground",
+                  "index": "0",
+                  "origin": "0, 0",
+                  "size": "1072, 776"
+                }
+              },
+              "voiceName.0": {
+                "attributes": {
+                  "custom-view-name": "voiceName",
+                  "index": "0",
+                  "origin": "106, 594",
+                  "size": "186, 17"
+                }
+              },
+              "screenButton.0": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "0",
+                  "origin": "899, 590",
+                  "size": "47, 24"
+                }
+              },
+              "screenButton.1": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "1",
+                  "origin": "949, 590",
+                  "size": "47, 24"
+                }
+              },
+              "screenButton.2": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "2",
+                  "origin": "999, 590",
+                  "size": "47, 24"
+                }
+              },
+              "cell.0": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "0",
+                  "control-tag": "param.1100",
+                  "origin": "56, 626",
+                  "size": "34, 27"
+                }
+              },
+              "cell.1": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "1",
+                  "control-tag": "param.1101",
+                  "origin": "56, 660",
+                  "size": "34, 27"
+                }
+              },
+              "algorithm.0": {
+                "attributes": {
+                  "custom-view-name": "algorithm",
+                  "index": "0",
+                  "origin": "100, 622",
+                  "size": "138, 102"
+                }
+              },
+              "opTag.0": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "0",
+                  "origin": "250, 610",
+                  "size": "36, 21"
+                }
+              },
+              "cell.2": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "2",
+                  "control-tag": "param.1200",
+                  "origin": "292, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.3": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "3",
+                  "control-tag": "param.1201",
+                  "origin": "347, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.4": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "4",
+                  "control-tag": "param.1202",
+                  "origin": "402, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.5": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "5",
+                  "control-tag": "param.1203",
+                  "origin": "457, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.6": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "6",
+                  "control-tag": "param.1204",
+                  "origin": "512, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cell.7": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "7",
+                  "control-tag": "param.1205",
+                  "origin": "555, 607",
+                  "size": "69, 27"
+                }
+              },
+              "cell.8": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "8",
+                  "control-tag": "param.1206",
+                  "origin": "626, 607",
+                  "size": "37, 27"
+                }
+              },
+              "cell.9": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "9",
+                  "control-tag": "param.1207",
+                  "origin": "665, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cell.10": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "10",
+                  "control-tag": "param.1208",
+                  "origin": "708, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.0": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "0",
+                  "control-tag": "param.1209",
+                  "origin": "751, 607",
+                  "size": "65, 27"
+                }
+              },
+              "opTag.1": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "1",
+                  "origin": "250, 640",
+                  "size": "36, 21"
+                }
+              },
+              "cell.11": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "11",
+                  "control-tag": "param.1220",
+                  "origin": "292, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.12": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "12",
+                  "control-tag": "param.1221",
+                  "origin": "347, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.13": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "13",
+                  "control-tag": "param.1222",
+                  "origin": "402, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.14": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "14",
+                  "control-tag": "param.1223",
+                  "origin": "457, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.15": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "15",
+                  "control-tag": "param.1224",
+                  "origin": "512, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cell.16": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "16",
+                  "control-tag": "param.1225",
+                  "origin": "555, 637",
+                  "size": "69, 27"
+                }
+              },
+              "cell.17": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "17",
+                  "control-tag": "param.1226",
+                  "origin": "626, 637",
+                  "size": "37, 27"
+                }
+              },
+              "cell.18": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "18",
+                  "control-tag": "param.1227",
+                  "origin": "665, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cell.19": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "19",
+                  "control-tag": "param.1228",
+                  "origin": "708, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.1": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "1",
+                  "control-tag": "param.1229",
+                  "origin": "751, 637",
+                  "size": "65, 27"
+                }
+              },
+              "opTag.2": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "2",
+                  "origin": "250, 670",
+                  "size": "36, 21"
+                }
+              },
+              "cell.20": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "20",
+                  "control-tag": "param.1240",
+                  "origin": "292, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.21": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "21",
+                  "control-tag": "param.1241",
+                  "origin": "347, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.22": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "22",
+                  "control-tag": "param.1242",
+                  "origin": "402, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.23": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "23",
+                  "control-tag": "param.1243",
+                  "origin": "457, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.24": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "24",
+                  "control-tag": "param.1244",
+                  "origin": "512, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cell.25": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "25",
+                  "control-tag": "param.1245",
+                  "origin": "555, 667",
+                  "size": "69, 27"
+                }
+              },
+              "cell.26": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "26",
+                  "control-tag": "param.1246",
+                  "origin": "626, 667",
+                  "size": "37, 27"
+                }
+              },
+              "cell.27": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "27",
+                  "control-tag": "param.1247",
+                  "origin": "665, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cell.28": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "28",
+                  "control-tag": "param.1248",
+                  "origin": "708, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.2": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "2",
+                  "control-tag": "param.1249",
+                  "origin": "751, 667",
+                  "size": "65, 27"
+                }
+              },
+              "opTag.3": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "3",
+                  "origin": "250, 700",
+                  "size": "36, 21"
+                }
+              },
+              "cell.29": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "29",
+                  "control-tag": "param.1260",
+                  "origin": "292, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.30": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "30",
+                  "control-tag": "param.1261",
+                  "origin": "347, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.31": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "31",
+                  "control-tag": "param.1262",
+                  "origin": "402, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.32": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "32",
+                  "control-tag": "param.1263",
+                  "origin": "457, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.33": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "33",
+                  "control-tag": "param.1264",
+                  "origin": "512, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cell.34": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "34",
+                  "control-tag": "param.1265",
+                  "origin": "555, 697",
+                  "size": "69, 27"
+                }
+              },
+              "cell.35": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "35",
+                  "control-tag": "param.1266",
+                  "origin": "626, 697",
+                  "size": "37, 27"
+                }
+              },
+              "cell.36": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "36",
+                  "control-tag": "param.1267",
+                  "origin": "665, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cell.37": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "37",
+                  "control-tag": "param.1268",
+                  "origin": "708, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.3": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "3",
+                  "control-tag": "param.1269",
+                  "origin": "751, 697",
+                  "size": "65, 27"
+                }
+              }
+            }
+          },
+          "detail.1": {
+            "attributes": {
+              "custom-view-name": "detail",
+              "index": "1",
+              "origin": "0, 0",
+              "size": "1072, 776"
+            },
+            "children": {
+              "detailBackground.1": {
+                "attributes": {
+                  "custom-view-name": "detailBackground",
+                  "index": "1",
+                  "origin": "0, 0",
+                  "size": "1072, 776"
+                }
+              },
+              "voiceName.1": {
+                "attributes": {
+                  "custom-view-name": "voiceName",
+                  "index": "1",
+                  "origin": "106, 594",
+                  "size": "186, 17"
+                }
+              },
+              "screenButton.3": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "3",
+                  "origin": "899, 590",
+                  "size": "47, 24"
+                }
+              },
+              "screenButton.4": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "4",
+                  "origin": "949, 590",
+                  "size": "47, 24"
+                }
+              },
+              "screenButton.5": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "5",
+                  "origin": "999, 590",
+                  "size": "47, 24"
+                }
+              },
+              "cell.38": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "38",
+                  "control-tag": "param.2100",
+                  "origin": "56, 626",
+                  "size": "34, 27"
+                }
+              },
+              "cell.39": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "39",
+                  "control-tag": "param.2101",
+                  "origin": "56, 660",
+                  "size": "34, 27"
+                }
+              },
+              "algorithm.1": {
+                "attributes": {
+                  "custom-view-name": "algorithm",
+                  "index": "1",
+                  "origin": "100, 622",
+                  "size": "138, 102"
+                }
+              },
+              "opTag.4": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "4",
+                  "origin": "250, 610",
+                  "size": "36, 21"
+                }
+              },
+              "cell.40": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "40",
+                  "control-tag": "param.2200",
+                  "origin": "292, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.41": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "41",
+                  "control-tag": "param.2201",
+                  "origin": "347, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.42": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "42",
+                  "control-tag": "param.2202",
+                  "origin": "402, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.43": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "43",
+                  "control-tag": "param.2203",
+                  "origin": "457, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.44": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "44",
+                  "control-tag": "param.2204",
+                  "origin": "512, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cell.45": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "45",
+                  "control-tag": "param.2205",
+                  "origin": "555, 607",
+                  "size": "69, 27"
+                }
+              },
+              "cell.46": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "46",
+                  "control-tag": "param.2206",
+                  "origin": "626, 607",
+                  "size": "37, 27"
+                }
+              },
+              "cell.47": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "47",
+                  "control-tag": "param.2207",
+                  "origin": "665, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cell.48": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "48",
+                  "control-tag": "param.2208",
+                  "origin": "708, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.4": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "4",
+                  "control-tag": "param.2209",
+                  "origin": "751, 607",
+                  "size": "65, 27"
+                }
+              },
+              "opTag.5": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "5",
+                  "origin": "250, 640",
+                  "size": "36, 21"
+                }
+              },
+              "cell.49": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "49",
+                  "control-tag": "param.2220",
+                  "origin": "292, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.50": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "50",
+                  "control-tag": "param.2221",
+                  "origin": "347, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.51": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "51",
+                  "control-tag": "param.2222",
+                  "origin": "402, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.52": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "52",
+                  "control-tag": "param.2223",
+                  "origin": "457, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.53": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "53",
+                  "control-tag": "param.2224",
+                  "origin": "512, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cell.54": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "54",
+                  "control-tag": "param.2225",
+                  "origin": "555, 637",
+                  "size": "69, 27"
+                }
+              },
+              "cell.55": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "55",
+                  "control-tag": "param.2226",
+                  "origin": "626, 637",
+                  "size": "37, 27"
+                }
+              },
+              "cell.56": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "56",
+                  "control-tag": "param.2227",
+                  "origin": "665, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cell.57": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "57",
+                  "control-tag": "param.2228",
+                  "origin": "708, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.5": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "5",
+                  "control-tag": "param.2229",
+                  "origin": "751, 637",
+                  "size": "65, 27"
+                }
+              },
+              "opTag.6": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "6",
+                  "origin": "250, 670",
+                  "size": "36, 21"
+                }
+              },
+              "cell.58": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "58",
+                  "control-tag": "param.2240",
+                  "origin": "292, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.59": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "59",
+                  "control-tag": "param.2241",
+                  "origin": "347, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.60": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "60",
+                  "control-tag": "param.2242",
+                  "origin": "402, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.61": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "61",
+                  "control-tag": "param.2243",
+                  "origin": "457, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.62": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "62",
+                  "control-tag": "param.2244",
+                  "origin": "512, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cell.63": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "63",
+                  "control-tag": "param.2245",
+                  "origin": "555, 667",
+                  "size": "69, 27"
+                }
+              },
+              "cell.64": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "64",
+                  "control-tag": "param.2246",
+                  "origin": "626, 667",
+                  "size": "37, 27"
+                }
+              },
+              "cell.65": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "65",
+                  "control-tag": "param.2247",
+                  "origin": "665, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cell.66": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "66",
+                  "control-tag": "param.2248",
+                  "origin": "708, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.6": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "6",
+                  "control-tag": "param.2249",
+                  "origin": "751, 667",
+                  "size": "65, 27"
+                }
+              },
+              "opTag.7": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "7",
+                  "origin": "250, 700",
+                  "size": "36, 21"
+                }
+              },
+              "cell.67": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "67",
+                  "control-tag": "param.2260",
+                  "origin": "292, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.68": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "68",
+                  "control-tag": "param.2261",
+                  "origin": "347, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.69": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "69",
+                  "control-tag": "param.2262",
+                  "origin": "402, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.70": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "70",
+                  "control-tag": "param.2263",
+                  "origin": "457, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.71": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "71",
+                  "control-tag": "param.2264",
+                  "origin": "512, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cell.72": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "72",
+                  "control-tag": "param.2265",
+                  "origin": "555, 697",
+                  "size": "69, 27"
+                }
+              },
+              "cell.73": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "73",
+                  "control-tag": "param.2266",
+                  "origin": "626, 697",
+                  "size": "37, 27"
+                }
+              },
+              "cell.74": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "74",
+                  "control-tag": "param.2267",
+                  "origin": "665, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cell.75": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "75",
+                  "control-tag": "param.2268",
+                  "origin": "708, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.7": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "7",
+                  "control-tag": "param.2269",
+                  "origin": "751, 697",
+                  "size": "65, 27"
+                }
+              }
+            }
+          },
+          "detail.2": {
+            "attributes": {
+              "custom-view-name": "detail",
+              "index": "2",
+              "origin": "0, 0",
+              "size": "1072, 776"
+            },
+            "children": {
+              "detailBackground.2": {
+                "attributes": {
+                  "custom-view-name": "detailBackground",
+                  "index": "2",
+                  "origin": "0, 0",
+                  "size": "1072, 776"
+                }
+              },
+              "voiceName.2": {
+                "attributes": {
+                  "custom-view-name": "voiceName",
+                  "index": "2",
+                  "origin": "106, 594",
+                  "size": "186, 17"
+                }
+              },
+              "screenButton.6": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "6",
+                  "origin": "899, 590",
+                  "size": "47, 24"
+                }
+              },
+              "screenButton.7": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "7",
+                  "origin": "949, 590",
+                  "size": "47, 24"
+                }
+              },
+              "screenButton.8": {
+                "attributes": {
+                  "custom-view-name": "screenButton",
+                  "index": "8",
+                  "origin": "999, 590",
+                  "size": "47, 24"
+                }
+              },
+              "cell.76": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "76",
+                  "control-tag": "param.3100",
+                  "origin": "56, 626",
+                  "size": "34, 27"
+                }
+              },
+              "cell.77": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "77",
+                  "control-tag": "param.3101",
+                  "origin": "56, 660",
+                  "size": "34, 27"
+                }
+              },
+              "algorithm.2": {
+                "attributes": {
+                  "custom-view-name": "algorithm",
+                  "index": "2",
+                  "origin": "100, 622",
+                  "size": "138, 102"
+                }
+              },
+              "text.70": {
+                "attributes": {
+                  "custom-view-name": "text",
+                  "index": "70",
+                  "origin": "816.7, 589",
+                  "size": "65.6, 15"
+                }
+              },
+              "opTag.8": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "8",
+                  "origin": "250, 610",
+                  "size": "36, 21"
+                }
+              },
+              "cell.78": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "78",
+                  "control-tag": "param.3200",
+                  "origin": "292, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.79": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "79",
+                  "control-tag": "param.3201",
+                  "origin": "347, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.80": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "80",
+                  "control-tag": "param.3202",
+                  "origin": "402, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.81": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "81",
+                  "control-tag": "param.3203",
+                  "origin": "457, 607",
+                  "size": "53, 27"
+                }
+              },
+              "cell.82": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "82",
+                  "control-tag": "param.3204",
+                  "origin": "512, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cell.83": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "83",
+                  "control-tag": "param.3205",
+                  "origin": "555, 607",
+                  "size": "69, 27"
+                }
+              },
+              "cell.84": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "84",
+                  "control-tag": "param.3206",
+                  "origin": "626, 607",
+                  "size": "37, 27"
+                }
+              },
+              "cell.85": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "85",
+                  "control-tag": "param.3207",
+                  "origin": "665, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cell.86": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "86",
+                  "control-tag": "param.3208",
+                  "origin": "708, 607",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.8": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "8",
+                  "control-tag": "param.3209",
+                  "origin": "751, 607",
+                  "size": "65, 27"
+                }
+              },
+              "cell.87": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "87",
+                  "control-tag": "param.3900",
+                  "origin": "818, 607",
+                  "size": "63, 27"
+                }
+              },
+              "opTag.9": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "9",
+                  "origin": "250, 640",
+                  "size": "36, 21"
+                }
+              },
+              "cell.88": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "88",
+                  "control-tag": "param.3220",
+                  "origin": "292, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.89": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "89",
+                  "control-tag": "param.3221",
+                  "origin": "347, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.90": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "90",
+                  "control-tag": "param.3222",
+                  "origin": "402, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.91": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "91",
+                  "control-tag": "param.3223",
+                  "origin": "457, 637",
+                  "size": "53, 27"
+                }
+              },
+              "cell.92": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "92",
+                  "control-tag": "param.3224",
+                  "origin": "512, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cell.93": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "93",
+                  "control-tag": "param.3225",
+                  "origin": "555, 637",
+                  "size": "69, 27"
+                }
+              },
+              "cell.94": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "94",
+                  "control-tag": "param.3226",
+                  "origin": "626, 637",
+                  "size": "37, 27"
+                }
+              },
+              "cell.95": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "95",
+                  "control-tag": "param.3227",
+                  "origin": "665, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cell.96": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "96",
+                  "control-tag": "param.3228",
+                  "origin": "708, 637",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.9": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "9",
+                  "control-tag": "param.3229",
+                  "origin": "751, 637",
+                  "size": "65, 27"
+                }
+              },
+              "cell.97": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "97",
+                  "control-tag": "param.3901",
+                  "origin": "818, 637",
+                  "size": "63, 27"
+                }
+              },
+              "opTag.10": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "10",
+                  "origin": "250, 670",
+                  "size": "36, 21"
+                }
+              },
+              "cell.98": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "98",
+                  "control-tag": "param.3240",
+                  "origin": "292, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.99": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "99",
+                  "control-tag": "param.3241",
+                  "origin": "347, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.100": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "100",
+                  "control-tag": "param.3242",
+                  "origin": "402, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.101": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "101",
+                  "control-tag": "param.3243",
+                  "origin": "457, 667",
+                  "size": "53, 27"
+                }
+              },
+              "cell.102": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "102",
+                  "control-tag": "param.3244",
+                  "origin": "512, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cell.103": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "103",
+                  "control-tag": "param.3245",
+                  "origin": "555, 667",
+                  "size": "69, 27"
+                }
+              },
+              "cell.104": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "104",
+                  "control-tag": "param.3246",
+                  "origin": "626, 667",
+                  "size": "37, 27"
+                }
+              },
+              "cell.105": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "105",
+                  "control-tag": "param.3247",
+                  "origin": "665, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cell.106": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "106",
+                  "control-tag": "param.3248",
+                  "origin": "708, 667",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.10": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "10",
+                  "control-tag": "param.3249",
+                  "origin": "751, 667",
+                  "size": "65, 27"
+                }
+              },
+              "cell.107": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "107",
+                  "control-tag": "param.3902",
+                  "origin": "818, 667",
+                  "size": "63, 27"
+                }
+              },
+              "opTag.11": {
+                "attributes": {
+                  "custom-view-name": "opTag",
+                  "index": "11",
+                  "origin": "250, 700",
+                  "size": "36, 21"
+                }
+              },
+              "cell.108": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "108",
+                  "control-tag": "param.3260",
+                  "origin": "292, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.109": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "109",
+                  "control-tag": "param.3261",
+                  "origin": "347, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.110": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "110",
+                  "control-tag": "param.3262",
+                  "origin": "402, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.111": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "111",
+                  "control-tag": "param.3263",
+                  "origin": "457, 697",
+                  "size": "53, 27"
+                }
+              },
+              "cell.112": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "112",
+                  "control-tag": "param.3264",
+                  "origin": "512, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cell.113": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "113",
+                  "control-tag": "param.3265",
+                  "origin": "555, 697",
+                  "size": "69, 27"
+                }
+              },
+              "cell.114": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "114",
+                  "control-tag": "param.3266",
+                  "origin": "626, 697",
+                  "size": "37, 27"
+                }
+              },
+              "cell.115": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "115",
+                  "control-tag": "param.3267",
+                  "origin": "665, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cell.116": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "116",
+                  "control-tag": "param.3268",
+                  "origin": "708, 697",
+                  "size": "41, 27"
+                }
+              },
+              "cellMenu.11": {
+                "attributes": {
+                  "custom-view-name": "cellMenu",
+                  "index": "11",
+                  "control-tag": "param.3269",
+                  "origin": "751, 697",
+                  "size": "65, 27"
+                }
+              },
+              "cell.117": {
+                "attributes": {
+                  "custom-view-name": "cell",
+                  "index": "117",
+                  "control-tag": "param.3903",
+                  "origin": "818, 697",
+                  "size": "63, 27"
+                }
+              }
+            }
+          },
+          "lamp.0": {
+            "attributes": {
+              "custom-view-name": "lamp",
+              "index": "0",
+              "origin": "981, 72",
+              "size": "14, 8"
+            }
+          },
+          "slide.0": {
+            "attributes": {
+              "custom-view-name": "slide",
+              "index": "0",
+              "control-tag": "param.100",
+              "origin": "848, 86",
+              "size": "198, 24"
+            }
+          },
+          "text.4": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "4",
+              "origin": "846, 216",
+              "size": "90.4, 16"
+            }
+          },
+          "slide.1": {
+            "attributes": {
+              "custom-view-name": "slide",
+              "index": "1",
+              "control-tag": "param.110",
+              "origin": "848, 234",
+              "size": "198, 24"
+            }
+          },
+          "hfader.0": {
+            "attributes": {
+              "custom-view-name": "hfader",
+              "index": "0",
+              "control-tag": "param.111",
+              "origin": "848, 263",
+              "size": "200, 24"
+            }
+          },
+          "text.5": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "5",
+              "origin": "846, 297",
+              "size": "42.4, 16"
+            }
+          },
+          "menu.0": {
+            "attributes": {
+              "custom-view-name": "menu",
+              "index": "0",
+              "control-tag": "param.112",
+              "origin": "938, 292",
+              "size": "108, 24"
+            }
+          },
+          "slide.2": {
+            "attributes": {
+              "custom-view-name": "slide",
+              "index": "2",
+              "control-tag": "param.113",
+              "origin": "848, 323",
+              "size": "198, 24"
+            }
+          },
+          "hfader.1": {
+            "attributes": {
+              "custom-view-name": "hfader",
+              "index": "1",
+              "control-tag": "param.120",
+              "origin": "848, 377",
+              "size": "200, 24"
+            }
+          },
+          "text.7": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "7",
+              "origin": "846, 413",
+              "size": "42.4, 16"
+            }
+          },
+          "slide.3": {
+            "attributes": {
+              "custom-view-name": "slide",
+              "index": "3",
+              "control-tag": "param.171",
+              "origin": "904, 409",
+              "size": "142, 24"
+            }
+          },
+          "hfader.2": {
+            "attributes": {
+              "custom-view-name": "hfader",
+              "index": "2",
+              "control-tag": "param.170",
+              "origin": "848, 437",
+              "size": "200, 24"
+            }
+          },
+          "push.0": {
+            "attributes": {
+              "custom-view-name": "push",
+              "index": "0",
+              "control-tag": "param.150",
+              "origin": "848, 487",
+              "size": "80, 24"
+            }
+          },
+          "text.9": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "9",
+              "origin": "846, 518",
+              "size": "119.2, 16"
+            }
+          },
+          "text.10": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "10",
+              "origin": "894.4, 519",
+              "size": "153.6, 15"
+            }
+          },
+          "slide.4": {
+            "attributes": {
+              "custom-view-name": "slide",
+              "index": "4",
+              "control-tag": "param.141",
+              "origin": "848, 536",
+              "size": "198, 24"
+            }
+          },
+          "hint.0": {
+            "attributes": {
+              "custom-view-name": "hint",
+              "index": "0",
+              "origin": "138, 752",
+              "size": "796, 15"
+            }
+          },
+          "tab.0": {
+            "attributes": {
+              "custom-view-name": "tab",
+              "index": "0",
+              "origin": "20, 70",
+              "size": "100, 24"
+            }
+          },
+          "selection.0": {
+            "attributes": {
+              "custom-view-name": "selection",
+              "index": "0",
+              "origin": "16, 60",
+              "size": "266, 521"
+            }
+          },
+          "voice.0": {
+            "attributes": {
+              "custom-view-name": "voice",
+              "index": "0",
+              "control-tag": "param.1050",
+              "origin": "26, 104",
+              "size": "246, 24"
+            }
+          },
+          "hfader.3": {
+            "attributes": {
+              "custom-view-name": "hfader",
+              "index": "3",
+              "control-tag": "param.1001",
+              "origin": "78, 138",
+              "size": "196, 26"
+            }
+          },
+          "vfader.0": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "0",
+              "control-tag": "param.1002",
+              "origin": "17, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.1": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "1",
+              "control-tag": "param.1003",
+              "origin": "66, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.2": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "2",
+              "control-tag": "param.1004",
+              "origin": "115, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.3": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "3",
+              "control-tag": "param.1005",
+              "origin": "164, 209",
+              "size": "64, 137"
+            }
+          },
+          "toggle.0": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "0",
+              "control-tag": "param.1020",
+              "origin": "26, 351",
+              "size": "58, 27"
+            }
+          },
+          "vfader.4": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "4",
+              "control-tag": "param.1021",
+              "origin": "17, 383",
+              "size": "64, 137"
+            }
+          },
+          "vfader.5": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "5",
+              "control-tag": "param.1022",
+              "origin": "66, 383",
+              "size": "64, 137"
+            }
+          },
+          "vfader.6": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "6",
+              "control-tag": "param.1023",
+              "origin": "115, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.1": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "1",
+              "control-tag": "param.1030",
+              "origin": "166, 351",
+              "size": "60, 27"
+            }
+          },
+          "vfader.7": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "7",
+              "control-tag": "param.1031",
+              "origin": "164, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.2": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "2",
+              "control-tag": "param.1060",
+              "origin": "228, 351",
+              "size": "44, 27"
+            }
+          },
+          "vfader.8": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "8",
+              "control-tag": "param.1061",
+              "origin": "215, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.3": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "3",
+              "control-tag": "param.1040",
+              "origin": "26, 533",
+              "size": "58, 27"
+            }
+          },
+          "text.14": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "14",
+              "origin": "96, 539",
+              "size": "52, 16"
+            }
+          },
+          "speed.0": {
+            "attributes": {
+              "custom-view-name": "speed",
+              "index": "0",
+              "origin": "166, 538",
+              "size": "108, 17"
+            }
+          },
+          "tab.1": {
+            "attributes": {
+              "custom-view-name": "tab",
+              "index": "1",
+              "origin": "294, 70",
+              "size": "100, 24"
+            }
+          },
+          "selection.1": {
+            "attributes": {
+              "custom-view-name": "selection",
+              "index": "1",
+              "origin": "290, 60",
+              "size": "266, 521"
+            }
+          },
+          "voice.1": {
+            "attributes": {
+              "custom-view-name": "voice",
+              "index": "1",
+              "control-tag": "param.2050",
+              "origin": "300, 104",
+              "size": "246, 24"
+            }
+          },
+          "text.15": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "15",
+              "origin": "298, 143",
+              "size": "61.6, 16"
+            }
+          },
+          "hfader.4": {
+            "attributes": {
+              "custom-view-name": "hfader",
+              "index": "4",
+              "control-tag": "param.2001",
+              "origin": "352, 138",
+              "size": "196, 26"
+            }
+          },
+          "text.16": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "16",
+              "origin": "298, 183",
+              "size": "61.6, 16"
+            }
+          },
+          "text.17": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "17",
+              "origin": "403.2, 184",
+              "size": "144.8, 15"
+            }
+          },
+          "vfader.9": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "9",
+              "control-tag": "param.2002",
+              "origin": "291, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.10": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "10",
+              "control-tag": "param.2003",
+              "origin": "340, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.11": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "11",
+              "control-tag": "param.2004",
+              "origin": "389, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.12": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "12",
+              "control-tag": "param.2005",
+              "origin": "438, 209",
+              "size": "64, 137"
+            }
+          },
+          "toggle.4": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "4",
+              "control-tag": "param.2020",
+              "origin": "300, 351",
+              "size": "58, 27"
+            }
+          },
+          "vfader.13": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "13",
+              "control-tag": "param.2021",
+              "origin": "291, 383",
+              "size": "64, 137"
+            }
+          },
+          "vfader.14": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "14",
+              "control-tag": "param.2022",
+              "origin": "340, 383",
+              "size": "64, 137"
+            }
+          },
+          "vfader.15": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "15",
+              "control-tag": "param.2023",
+              "origin": "389, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.5": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "5",
+              "control-tag": "param.2030",
+              "origin": "440, 351",
+              "size": "60, 27"
+            }
+          },
+          "vfader.16": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "16",
+              "control-tag": "param.2031",
+              "origin": "438, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.6": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "6",
+              "control-tag": "param.2060",
+              "origin": "502, 351",
+              "size": "44, 27"
+            }
+          },
+          "vfader.17": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "17",
+              "control-tag": "param.2061",
+              "origin": "489, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.7": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "7",
+              "control-tag": "param.2040",
+              "origin": "300, 533",
+              "size": "58, 27"
+            }
+          },
+          "text.18": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "18",
+              "origin": "370, 539",
+              "size": "52, 16"
+            }
+          },
+          "speed.1": {
+            "attributes": {
+              "custom-view-name": "speed",
+              "index": "1",
+              "origin": "440, 538",
+              "size": "108, 17"
+            }
+          },
+          "tab.2": {
+            "attributes": {
+              "custom-view-name": "tab",
+              "index": "2",
+              "origin": "568, 70",
+              "size": "100, 24"
+            }
+          },
+          "selection.2": {
+            "attributes": {
+              "custom-view-name": "selection",
+              "index": "2",
+              "origin": "564, 60",
+              "size": "266, 521"
+            }
+          },
+          "lamp.1": {
+            "attributes": {
+              "custom-view-name": "lamp",
+              "index": "1",
+              "origin": "676, 78",
+              "size": "14, 8"
+            }
+          },
+          "text.19": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "19",
+              "origin": "693, 76",
+              "size": "65.6, 15"
+            }
+          },
+          "voice.2": {
+            "attributes": {
+              "custom-view-name": "voice",
+              "index": "2",
+              "control-tag": "param.3050",
+              "origin": "574, 104",
+              "size": "246, 24"
+            }
+          },
+          "text.20": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "20",
+              "origin": "572, 143",
+              "size": "61.6, 16"
+            }
+          },
+          "hfader.5": {
+            "attributes": {
+              "custom-view-name": "hfader",
+              "index": "5",
+              "control-tag": "param.3001",
+              "origin": "626, 138",
+              "size": "196, 26"
+            }
+          },
+          "text.21": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "21",
+              "origin": "572, 183",
+              "size": "61.6, 16"
+            }
+          },
+          "text.22": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "22",
+              "origin": "677.2, 184",
+              "size": "144.8, 15"
+            }
+          },
+          "vfader.18": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "18",
+              "control-tag": "param.3002",
+              "origin": "565, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.19": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "19",
+              "control-tag": "param.3003",
+              "origin": "614, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.20": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "20",
+              "control-tag": "param.3004",
+              "origin": "663, 209",
+              "size": "64, 137"
+            }
+          },
+          "vfader.21": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "21",
+              "control-tag": "param.3005",
+              "origin": "712, 209",
+              "size": "64, 137"
+            }
+          },
+          "toggle.8": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "8",
+              "control-tag": "param.3020",
+              "origin": "574, 351",
+              "size": "58, 27"
+            }
+          },
+          "vfader.22": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "22",
+              "control-tag": "param.3021",
+              "origin": "565, 383",
+              "size": "64, 137"
+            }
+          },
+          "vfader.23": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "23",
+              "control-tag": "param.3022",
+              "origin": "614, 383",
+              "size": "64, 137"
+            }
+          },
+          "vfader.24": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "24",
+              "control-tag": "param.3023",
+              "origin": "663, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.9": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "9",
+              "control-tag": "param.3030",
+              "origin": "714, 351",
+              "size": "60, 27"
+            }
+          },
+          "vfader.25": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "25",
+              "control-tag": "param.3031",
+              "origin": "712, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.10": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "10",
+              "control-tag": "param.3060",
+              "origin": "776, 351",
+              "size": "44, 27"
+            }
+          },
+          "vfader.26": {
+            "attributes": {
+              "custom-view-name": "vfader",
+              "index": "26",
+              "control-tag": "param.3061",
+              "origin": "763, 383",
+              "size": "64, 137"
+            }
+          },
+          "toggle.11": {
+            "attributes": {
+              "custom-view-name": "toggle",
+              "index": "11",
+              "control-tag": "param.3040",
+              "origin": "574, 533",
+              "size": "58, 27"
+            }
+          },
+          "text.23": {
+            "attributes": {
+              "custom-view-name": "text",
+              "index": "23",
+              "origin": "644, 539",
+              "size": "52, 16"
+            }
+          },
+          "speed.2": {
+            "attributes": {
+              "custom-view-name": "speed",
+              "index": "2",
+              "origin": "714, 538",
+              "size": "108, 17"
+            }
+          }
+        }
+      }
+    }
+  }
+}
